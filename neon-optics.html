@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neon Optics</title>
+<script type="application/json" id="nfsu2-widget">
+{
+  "manifestVersion": 1,
+  "id": "local.neon-optics",
+  "name": "Neon Optics",
+  "version": "11.3.0",
+  "description": "3D headlights and tail lights in six designs. They fit themselves to your car model.",
+  "games": [
+    "ug2"
+  ],
+  "layer": "overlay",
+  "feeds": [
+    "car",
+    "view"
+  ],
+  "rateHz": 120,
+  "showWhenHudHidden": true,
+  "capabilities": [
+    "car-looks",
+    "storage",
+    "beep",
+    "interactive"
+  ],
+  "settings": [
+    {
+      "key": "style",
+      "label": "Lamp design",
+      "group": "Lamps",
+      "type": "select",
+      "default": "neon",
+      "options": [
+        {
+          "value": "neon",
+          "label": "Neon S"
+        },
+        {
+          "value": "blade",
+          "label": "Blade"
+        },
+        {
+          "value": "halo",
+          "label": "Angel Eyes"
+        },
+        {
+          "value": "matrix",
+          "label": "Matrix"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "hex",
+          "label": "Hex"
+        }
+      ],
+      "help": "The Alt+L hotkey changes the design on the current car only."
+    },
+    {
+      "key": "quality",
+      "label": "Lamp quality",
+      "group": "Lamps",
+      "type": "select",
+      "default": "normal",
+      "options": [
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "high",
+          "label": "Maximum"
+        }
+      ],
+      "help": "If the game slows down, choose Low."
+    },
+    {
+      "key": "drl",
+      "label": "3D headlights",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "rear",
+      "label": "Tail lights",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true,
+      "help": "Same design as the front: running, brake, turn and reverse lights."
+    },
+    {
+      "key": "hide",
+      "label": "Hide behind cars",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true,
+      "help": "Your own body and cars within 20 m cover the lamps. Buildings cannot: the game does not report them."
+    },
+    {
+      "key": "color",
+      "label": "Neon color",
+      "group": "Lamps",
+      "type": "color",
+      "default": "#9fd0ff"
+    },
+    {
+      "key": "glow",
+      "label": "Glow strength",
+      "group": "Lamps",
+      "type": "number",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "key": "badge",
+      "label": "Glowing Mach1 badge",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "turn",
+      "label": "Sequential turn signal",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true,
+      "help": "The amber segments light up one after another."
+    },
+    {
+      "key": "turnDim",
+      "label": "Neon doubles as the turn signal",
+      "group": "Lamps",
+      "type": "bool",
+      "default": true,
+      "help": "The neon turns into a running amber wave. Always on for designs without amber segments."
+    },
+    {
+      "key": "strobe",
+      "label": "Strobes",
+      "group": "Strobes",
+      "type": "select",
+      "default": "alt",
+      "options": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "alt",
+          "label": "Left-right"
+        },
+        {
+          "value": "both",
+          "label": "Both at once"
+        }
+      ]
+    },
+    {
+      "key": "strobeColor",
+      "label": "Flash color",
+      "group": "Strobes",
+      "type": "color",
+      "default": "#ffffff"
+    },
+    {
+      "key": "flashMs",
+      "label": "Flash length",
+      "group": "Strobes",
+      "type": "number",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "default": 35,
+      "unit": "ms"
+    },
+    {
+      "key": "flashes",
+      "label": "Flashes in a row",
+      "group": "Strobes",
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "key": "gapMs",
+      "label": "Pause between flashes",
+      "group": "Strobes",
+      "type": "number",
+      "min": 30,
+      "max": 200,
+      "step": 5,
+      "default": 50,
+      "unit": "ms"
+    },
+    {
+      "key": "pauseMs",
+      "label": "Pause between bursts",
+      "group": "Strobes",
+      "type": "number",
+      "min": 100,
+      "max": 1500,
+      "step": 50,
+      "default": 250,
+      "unit": "ms"
+    },
+    {
+      "key": "road",
+      "label": "Flashes light up the road",
+      "group": "Strobes",
+      "type": "bool",
+      "default": true,
+      "help": "The normal headlights stay on, the flash is added on top."
+    },
+    {
+      "key": "races",
+      "label": "Strobes in races too",
+      "group": "Strobes",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "auto",
+      "label": "Place lamps by car model",
+      "group": "Placement",
+      "type": "bool",
+      "default": true,
+      "help": "Known cars need no marking. Turn this off if a lamp sits in the wrong place."
+    },
+    {
+      "key": "place",
+      "label": "Mark or adjust the 3D headlights",
+      "group": "Placement",
+      "type": "button",
+      "buttonLabel": "Open"
+    },
+    {
+      "key": "forget",
+      "label": "Remove the 3D headlights from this car",
+      "group": "Placement",
+      "type": "button",
+      "buttonLabel": "Remove"
+    }
+  ],
+  "hotkeys": [
+    {
+      "id": "drl",
+      "label": "3D headlights on / off",
+      "default": "Alt+H"
+    },
+    {
+      "id": "strobe",
+      "label": "Strobes on / off",
+      "default": "Alt+J"
+    },
+    {
+      "id": "place",
+      "label": "Mark or adjust the 3D headlights",
+      "default": "Alt+P"
+    },
+    {
+      "id": "camera",
+      "label": "Editor: camera / points",
+      "default": "Alt+K"
+    },
+    {
+      "id": "style",
+      "label": "Next lamp design",
+      "default": "Alt+L"
+    }
+  ]
+}
+</script>
+<style>
+  html, body { margin: 0; background: transparent; pointer-events: none; overflow: hidden; }
+  #cv, #gl { position: fixed; left: 0; top: 0; }
+  #gl { display: none; transform-origin: 0 0; }
+  [hidden] { display: none !important; }
+  #area { position: fixed; top: 0; height: 100%; width: 30%; box-sizing: border-box; pointer-events: auto;
+    cursor: crosshair; border: 2px dashed rgba(200,240,136,.55); border-width: 0 2px; }
+  #panel { position: fixed; top: 90px; width: 300px; box-sizing: border-box; padding: 14px; pointer-events: auto;
+    border-radius: 12px; background: rgba(13,14,17,.92); color: #fff; font: 14px/1.4 sans-serif; }
+  #panel b { color: #c8f088; }
+  #panel p { margin: 0 0 10px; }
+  #panel button { padding: 7px 11px; border: 0; border-radius: 7px; background: #33373f; color: #fff; font: inherit; cursor: pointer; }
+  #panel button { margin: 0 4px 6px 0; }
+  #area.drag { cursor: grabbing; }
+  #panel { max-height: calc(100% - 100px); overflow: auto; }
+  #panel label { display: block; margin: 0 0 8px; }
+  #panel input { display: block; width: 100%; margin: 2px 0 0; accent-color: #c8f088; }
+  #panel button.on { outline: 2px solid #c8f088; }
+  #panel hr { border: 0; border-top: 1px solid #33373f; margin: 4px 0 10px; }
+  #panel .main { background: #c8f088; color: #101208; }
+  #panel button:disabled { opacity: .4; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="cv" hidden></canvas>
+<div id="status" style="position:fixed;left:50%;top:12%;transform:translateX(-50%);max-width:520px;padding:10px 16px;border-radius:10px;background:rgba(13,16,20,.92);color:#fff;font:15px/1.4 sans-serif;pointer-events:none;z-index:9"></div>
+<div id="area" data-widget-interactive hidden></div>
+<div id="panel" data-widget-interactive hidden>
+  <p id="text"></p>
+  <div id="sliders">
+    <label>Size: <b id="sizeText"></b><input id="size" type="range" min="-15" max="40" step="1"></label>
+    <label>Closer / deeper: <b id="liftText"></b><input id="lift" type="range" min="-60" max="60" step="1"></label>
+    <label>Neon thickness: <b id="tubeText"></b><input id="tube" type="range" min="50" max="160" step="5"></label>
+    <label>Rings: <b id="eyeText"></b><input id="eye" type="range" min="70" max="130" step="2"></label>
+  </div>
+  <button id="tune" class="main" type="button">Adjust lamps</button>
+  <button id="left" type="button">Mark the left one</button>
+  <button id="right" type="button">Mark the right one</button>
+  <button id="ready" class="main" type="button">Outline done</button>
+  <button id="undo" type="button">Undo</button>
+  <button id="move" type="button">Move camera</button>
+  <button id="clean" type="button">Hide points</button>
+  <button id="again" type="button">Mark again</button>
+  <button id="done" class="main" type="button">Install</button>
+  <button id="close" type="button">Close</button>
+</div>
+<script>
+(() => {
+  'use strict';
+  const api = window.nfsu2Widget;
+  const $ = (id) => document.getElementById(id);
+  const cv = $('cv'), glCanvas = $('gl');
+  let ctx = null; // the drawing layer of the editor, made only when the editor needs it
+  const stage = { w: innerWidth, h: innerHeight };
+
+  // ---- Status line: the widget always says that it runs, what it waits for, or what broke ----
+  const statusBox = $('status');
+  let statusTimer = 0;
+  function say(text, seconds = 8) {
+    statusBox.textContent = 'Neon Optics 11.3: ' + text;
+    statusBox.hidden = false;
+    clearTimeout(statusTimer);
+    if (seconds) statusTimer = setTimeout(() => { statusBox.hidden = true; }, seconds * 1000);
+  }
+  const broke = (e) => say('error: ' + ((e && e.message) || e), 0);
+  addEventListener('error', (e) => broke(e.error || e.message));
+  const listen = (name, fn) => api.on(name, (data) => {
+    try { fn(data); } catch (e) { broke(e); throw e; }
+  });
+
+  // ---- Vectors ----
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unitVector = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const toSide = (side, p) => (side > 0 ? p : [p[0], -p[1], p[2]]);
+
+  // ---- State ----
+  let cfg = { ...api.settings };
+  let drlOn = true, strobeOn = true, remote = false;
+  let car = null, carId = '';
+  let lastView = null, viewAt = -1e9; // the last usable camera and when it came
+  let turnSide = '', turnStart = 0, headJson = 'null';
+  // The lamp of this car: contour points in car axes of the left side (metres) and four adjustments
+  const DEFAULTS = { size: 6, lift: 0, tube: 100, eye: 100 };
+  let saved = null;  // installed lamp, as stored
+  let shown = null;  // what is drawn: { model, frame, meshes }
+  const key = () => 'lamp3d.' + carId;
+  const copyOf = (x) => JSON.parse(JSON.stringify(x));
+  const validModel = (m) => m && Array.isArray(m.pts) && m.pts.length >= 5 && m.pts.length <= 40
+    && m.pts.every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))
+    && Object.keys(DEFAULTS).every((k) => Number.isFinite(m[k]));
+
+  // Known cars need no marking. Marks made earlier on any car show where the game counts the car from.
+  function place(m) {
+    const line = LIBRARY[carId.split('.')[0]];
+    try { shift = JSON.parse(api.getKV('lampshift') || 'null'); } catch { shift = null; }
+    autoPlaced = false;
+    if (!line || cfg.auto === false) return m;
+    let d = null;
+    if (m) { d = shiftOf(m.pts, line); if (!d) return m; shift = d; api.setKV('lampshift', JSON.stringify(d)); }
+    else { try { d = JSON.parse(api.getKV('lampshift') || 'null'); } catch { d = null; } }
+    if (!Array.isArray(d) || d.length !== 3 || !d.every(Number.isFinite)) d = [0, 0, 0];
+    autoPlaced = true; return { ...DEFAULTS, ...(m || {}), v: 1, pts: line.map((p) => p.map((x, i) => x + d[i])) };
+  }
+  let shift = null, autoPlaced = false, bodies = {}, shownRear = null, rearDue = false;
+  const styleKey = () => 'lampstyle.' + carId;
+  const styleNow = () => { const own = carId && api.getKV(styleKey()); return STYLES[own] ? own : STYLES[cfg.style] ? cfg.style : 'neon'; };
+
+  function loadCar() {
+    let m = null;
+    try { m = JSON.parse(api.getKV(key()) || 'null'); } catch { m = null; }
+    saved = place(validModel(m) ? m : null);
+    show(saved); rearDue = true;
+  }
+
+  // ---- Strobe: which lamps are flashing right now ----
+  const NONE = { L: 0, R: 0, lit: false };
+  function strobeState(now) {
+    if (cfg.strobe === 'off' || !strobeOn || setup.open) return NONE;
+    if (car.state.race && !cfg.races) return NONE;
+    const cell = cfg.flashMs + cfg.gapMs;
+    const burst = cell * cfg.flashes + cfg.pauseMs;
+    const t = now % (burst * 2);
+    const second = t >= burst;
+    const local = t % burst;
+    if (local >= cell * cfg.flashes || local % cell >= cfg.flashMs) return NONE;
+    if (cfg.strobe === 'both') return { L: 1, R: 1, lit: true };
+    return second ? { L: 0, R: 1, lit: true } : { L: 1, R: 0, lit: true };
+  }
+
+  function sendHeadlights(s) {
+    let head = null; // null = the car's normal headlights
+    if (s.lit && cfg.road) {
+      const white = cfg.strobeColor.toLowerCase() === '#ffffff';
+      head = {
+        mode: 'high', color: white ? null : cfg.strobeColor,
+        left: s.L ? 3 : 1, right: s.R ? 3 : 1,
+      };
+    }
+    const json = JSON.stringify(head);
+    if (json === headJson) return;
+    headJson = json;
+    api.carLooks.set('self', { headlights: head });
+  }
+
+  let turnLit = false, litStart = 0;
+  function turnActive(side, now) {
+    const s = car.signals || {};
+    const current = s.hazards ? 'LR' : s.left ? 'L' : s.right ? 'R' : '';
+    if (current !== turnSide) { turnSide = current; turnStart = now; turnLit = false; }
+    const lit = typeof s.lit === 'boolean' ? s.lit : (now - turnStart) % 667 < 333;
+    if (lit && !turnLit) litStart = now;
+    turnLit = lit;
+    return cfg.turn && current.includes(side);
+  }
+
+
+  // ---- Projection ----
+  function multiply(a, b) {
+    const o = new Array(16).fill(0);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++)
+      for (let k = 0; k < 4; k++) o[4 * r + c] += a[4 * r + k] * b[4 * k + c];
+    return o;
+  }
+
+  function carMatrix(v) {
+    const world = v.carWorld.slice();
+    world[3] = world[7] = world[11] = 0; world[15] = 1;
+    return multiply(multiply(world, v.view), v.proj);
+  }
+
+  function makeProjector(v) {
+    const m = carMatrix(v);
+    const [rx, ry, rw, rh] = v.rect || [0, 0, 1, 1];
+    return (p) => {
+      const x = p[0] * m[0] + p[1] * m[4] + p[2] * m[8] + m[12];
+      const y = p[0] * m[1] + p[1] * m[5] + p[2] * m[9] + m[13];
+      const w = p[0] * m[3] + p[1] * m[7] + p[2] * m[11] + m[15];
+      if (w < 0.05) return null;
+      return [(rx + (x / w + 1) / 2 * rw) * stage.w, (ry + (1 - y / w) / 2 * rh) * stage.h, w];
+    };
+  }
+
+  // Camera position in car axes (ahead, left, up)
+  function cameraInCar(v) {
+    const V = v.view, W = v.carWorld;
+    const d = [0, 1, 2].map((i) =>
+      -(V[12] * V[4 * i] + V[13] * V[4 * i + 1] + V[14] * V[4 * i + 2]) - W[12 + i]);
+    return [0, 4, 8].map((r) => d[0] * W[r] + d[1] * W[r + 1] + d[2] * W[r + 2]);
+  }
+
+
+  // ---- The lamp design, traced from a photo, and its mesh builders ----
+const P = ([x, y]) => [(x - 565) / 500, (435 - y) / 500];
+const OUTLINE = [[58,692],[82,648],[150,583],[250,492],[380,392],[520,302],[660,232],[800,183],[920,160],[1015,156],[1058,170],[1071,202],[1058,262],[1020,342],[960,432],[888,522],[800,602],[700,656],[600,690],[480,708],[300,713],[130,708],[72,703]].map(P);
+const TUBE = [[1020,218],[984,285],[944,346],[905,390],[855,418],[785,430],[650,438],[520,447],[435,456],[375,480],[300,540],[232,592],[203,609],[212,619],[260,619],[385,617],[418,621],[446,633]].map(P);
+const REFLECTOR = [[690,462],[740,450],[792,447],[812,470],[802,512],[772,552],[705,556],[645,558],[672,518]].map(P);
+const EYES = [{ c: P([775, 340]), r: .121 }, { c: P([490, 524]), r: .112 }];
+const along = (a, b, k = 1) => a.map((x, i) => x + b[i] * k);
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function spline(pts, closed, steps) { // centripetal Catmull-Rom
+  const n = pts.length, at = (i) => closed ? pts[(i + n) % n] : pts[i] || null, out = [];
+  const refl = (a, b) => a.map((x, k) => 2 * x - b[k]), gap = (a, b) => Math.sqrt(Math.hypot(...sub(a, b))) || 1e-4;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p1 = at(i), p2 = at(i + 1), p0 = at(i - 1) || refl(p1, p2), p3 = at(i + 2) || refl(p2, p1);
+    const t1 = gap(p0, p1), t2 = t1 + gap(p1, p2), t3 = t2 + gap(p2, p3);
+    const mix = (a, b, ta, tb, t) => a.map((x, k) => (x * (tb - t) + b[k] * (t - ta)) / (tb - ta));
+    for (let j = 0; j < steps; j++) {
+      const t = t1 + (t2 - t1) * j / steps, a1 = mix(p0, p1, 0, t1, t), a2 = mix(p1, p2, t1, t2, t), a3 = mix(p2, p3, t2, t3, t);
+      out.push(mix(mix(a1, a2, 0, t2, t), mix(a2, a3, t1, t3, t), t1, t2, t));
+    }
+  }
+  if (!closed) out.push(pts[n - 1]);
+  return out;
+}
+function inside(poly, x, y) { // signed distance, positive inside
+  let d = 1e9, s = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j], [bx, by] = poly[i], ex = bx - ax, ey = by - ay;
+    const t = Math.min(1, Math.max(0, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+    d = Math.min(d, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+    if ((ay > y) !== (by > y) && x < ex * (y - ay) / (ey || 1e-9) + ax) s = !s;
+  }
+  return s ? d : -d;
+}
+
+
+const M = { gloss: 0, carbon: 1, chrome: 2, tube: 3, eye: 4, lens: 5, amber: 6, facet: 7, paint: 8, barrel: 9, rubber: 10, bulb: 11, badge: 12, tray: 13, step: 14, lid: 15, fang: 16, fin: 17, stop: 18, back: 19, both: 20 };
+class Mesh {
+  constructor() { this.v = []; this.i = []; }
+  add(p, n, u, w, m, clip = 1) { this.v.push(...p, ...n, u, w, m, clip); return this.v.length / 10 - 1; }
+  quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+  // height field over a rectangle, trimmed in the shader where clip < 0
+  field([x0, y0, x1, y1], nx, ny, height, clip, m) {
+    const H = [], C = [], gx = (i) => x0 + (x1 - x0) * i / nx, gy = (j) => y0 + (y1 - y0) * j / ny;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const c = clip(gx(i), gy(j)); C.push(c); H.push(height(gx(i), gy(j), c)); }
+    const at = (i, j) => H[Math.min(ny, Math.max(0, j)) * (nx + 1) + Math.min(nx, Math.max(0, i))], base = this.v.length / 10;
+    const dx = 2 * (x1 - x0) / nx, dy = 2 * (y1 - y0) / ny;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const n = unitVector([-(at(i + 1, j) - at(i - 1, j)) / dx, -(at(i, j + 1) - at(i, j - 1)) / dy, 1]), k = j * (nx + 1) + i;
+      this.add([gx(i), gy(j), H[k]], n, gx(i), gy(j), m, C[k]);
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = base + j * (nx + 1) + i;
+      if (Math.max(C[a - base], C[a - base + 1], C[a - base + nx + 1], C[a - base + nx + 2]) > 0) this.quad(a, a + 1, a + nx + 2, a + nx + 1);
+    }
+  }
+  frames(path, closed) {
+    const n = path.length; let len = 0;
+    return path.map((p, i) => {
+      const a = path[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = path[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+      const T = unitVector(sub(b, a)), B = unitVector(cross(T, [0, 0, 1])), N = cross(B, T);
+      if (i) len += Math.hypot(...sub(p, path[i - 1]));
+      return { p, T, B, N, len };
+    });
+  }
+  pipe(path, r, m, closed = false, seg = 18) {
+    let F = this.frames(path, closed).map((f) => ({ ...f, r, cap: 0 }));
+    if (!closed) {
+      const a = F[0], b = F[F.length - 1], K = [.2, .45, .7, .9, 1];
+      const cap = (f, s, k) => ({ ...f, p: along(f.p, f.T, s * r * k), r: Math.max(1e-4, r * Math.sqrt(1 - k * k)), cap: s * k });
+      F = [...K.map((k) => cap(a, -1, k)).reverse(), ...F, ...K.map((k) => cap(b, 1, k))];
+    }
+    const base = this.v.length / 10, total = F[F.length - 1].len || 1, n = F.length;
+    for (const f of F) for (let s = 0; s <= seg; s++) {
+      const a = s / seg * 2 * Math.PI, d = along(f.B.map((x) => x * Math.cos(a)), f.N, Math.sin(a));
+      this.add(along(f.p, d, f.r), unitVector(along(d.map((x) => x * Math.sqrt(1 - f.cap * f.cap)), f.T, f.cap)), f.len / total, s / seg, m);
+    }
+    for (let i = 0; i < (closed ? n : n - 1); i++) for (let s = 0; s < seg; s++) {
+      const a = base + i * (seg + 1) + s, b = base + ((i + 1) % n) * (seg + 1) + s; this.quad(a, b, b + 1, a + 1);
+    }
+  }
+  // strip with a constant cross-section [sideways, outwards], flat shaded
+  extrude(path, profile, m, closed = false) {
+    const F = this.frames(path, closed), n = F.length;
+    for (let k = 0; k < profile.length - 1; k++) {
+      const [a, b] = [profile[k], profile[k + 1]], db = b[0] - a[0], dn = b[1] - a[1], l = Math.hypot(db, dn), base = this.v.length / 10;
+      for (const f of F) {
+        const nor = along(f.B.map((x) => x * -dn / l), f.N, db / l);
+        for (const q of [a, b]) this.add(along(along(f.p, f.B, q[0]), f.N, q[1]), nor, f.len, q[1], m);
+      }
+      for (let i = 0; i < (closed ? n : n - 1); i++) { const p = base + i * 2, q = base + ((i + 1) % n) * 2; this.quad(p, p + 1, q + 1, q); }
+    }
+  }
+  // body of revolution: profile of [radius, height along axis]
+  lathe(c, axis, profile, m, seg = 56, round = false, uv = 1, turn = null) {
+    const X = turn ? turn[0] : unitVector(cross([0, 1, 0], axis)), Y = turn ? turn[1] : cross(axis, X);
+    const N = profile.slice(1).map((b, k) => { const a = profile[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
+    for (let k = 0; k < N.length; k++) {
+      const base = this.v.length / 10;
+      for (let s = 0; s <= seg; s++) {
+        const a = s / seg * 2 * Math.PI, d = along(X.map((x) => x * Math.cos(a)), Y, Math.sin(a));
+        for (const e of [0, 1]) {
+          const q = profile[k + e], o = round ? N[Math.min(N.length - 1, Math.max(0, k + (e ? 1 : -1)))] : N[k], nn = [N[k][0] + o[0], N[k][1] + o[1]];
+          this.add(along(along(c, d, q[0]), axis, q[1]), unitVector(along(d.map((x) => x * nn[0]), axis, nn[1])), q[0] * Math.cos(a) * uv, q[0] * Math.sin(a) * uv, m);
+        }
+      }
+      for (let s = 0; s < seg; s++) { const p = base + s * 2; this.quad(p, p + 1, p + 3, p + 2); }
+    }
+  }
+  flat(pts, m, u = 0) { // one polygon with its own normal
+    const n = unitVector(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))), ids = pts.map((p, i) => this.add(p, n, u, i / pts.length, m));
+    for (let i = 1; i < ids.length - 1; i++) this.i.push(ids[0], ids[i], ids[i + 1]);
+  }
+}
+
+
+const DESIGN = spline(OUTLINE, true, 10);
+const bounds = (poly) => [Math.min(...poly.map((q) => q[0])), Math.min(...poly.map((q) => q[1])), Math.max(...poly.map((q) => q[0])), Math.max(...poly.map((q) => q[1]))];
+
+  // A contour seen along its longest line: 0..1 from the grille tip to the wing tip, with the edge below and above
+  function strip(poly, level = null) {
+    let best = [0, 0, -1];
+    poly.forEach((a, i) => poly.forEach((b, j) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (a[0] < b[0] && d > best[2]) best = [i, j, d]; }));
+    const along1 = level && poly.map((q) => q[0] * level[0] + q[1] * level[1]), A = level ? poly[along1.indexOf(Math.min(...along1))] : poly[best[0]], l = level ? Math.max(...along1) - Math.min(...along1) : best[2], e = level || [(poly[best[1]][0] - A[0]) / l, (poly[best[1]][1] - A[1]) / l], f = [-e[1], e[0]];
+    const own = poly.map((q) => [((q[0] - A[0]) * e[0] + (q[1] - A[1]) * e[1]) / l, (q[0] - A[0]) * f[0] + (q[1] - A[1]) * f[1]]);
+    const edges = (s) => {
+      let lo = 1e9, hi = -1e9;
+      own.forEach((a, i) => { const b = own[(i + 1) % own.length]; if ((a[0] - s) * (b[0] - s) <= 0 && a[0] !== b[0]) { const t = a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); lo = Math.min(lo, t); hi = Math.max(hi, t); } });
+      return [lo, hi];
+    };
+    const where = (q) => { const x = q[0] - A[0], y = q[1] - A[1]; return [(x * e[0] + y * e[1]) / l, x * f[0] + y * f[1]]; }, put = (s, h) => [A[0] + e[0] * s * l + f[0] * h, A[1] + e[1] * s * l + f[1] * h];
+    return { l, edges, where, put,
+      locate: (q) => { const x = q[0] - A[0], y = q[1] - A[1], s = clamp((x * e[0] + y * e[1]) / l, .015, .985), [lo, hi] = edges(s); return [s, (x * f[0] + y * f[1] - lo) / (hi - lo)]; },
+      place: ([s, t]) => { const [lo, hi] = edges(s), h = lo + (hi - lo) * t; return [A[0] + e[0] * s * l + f[0] * h, A[1] + e[1] * s * l + f[1] * h]; } };
+  }
+  // ---- Fitting helpers ----
+  // Least squares for a few coefficients; `keep` pulls them towards zero
+  function leastSquares(rows, values, keep) {
+    const n = rows[0].length, A = Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (j < n ? rows.reduce((a, r) => a + r[i] * r[j], i === j ? keep[i] : 0) : rows.reduce((a, r, k) => a + r[i] * values[k], 0))));
+    for (let c = 0; c < n; c++) {
+      let b = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[b][c])) b = r;
+      [A[c], A[b]] = [A[b], A[c]];
+      for (let r = 0; r < n; r++) if (r !== c) { const q = A[r][c] / (A[c][c] || 1e-9); A[r] = A[r].map((x, i) => x - q * A[c][i]); }
+    }
+    return A.map((r, i) => r[n] / (r[i] || 1e-9));
+  }
+  // The same lamp strip with both edges replaced by smooth curves, so nothing inside repeats the corners of the contour
+  function smoothStrip(poly, level = null) {
+    const raw = strip(poly, level), basis = (s) => { const b = (s * (1 - s)) ** (level ? .22 : .6); return [b, b * s, b * s * s, b * s * s * s]; };
+    const at = Array.from({ length: 39 }, (_, i) => (i + 1) / 40), fits = [0, 1].map((k) => leastSquares(at.map(basis), at.map((s) => raw.edges(s)[k]), [.002, .002, .004, .004]));
+    const edges = (s) => { const b = basis(clamp(s, .015, .985)); return fits.map((c) => c.reduce((a, x, i) => a + x * b[i], 0)); };
+    return { ...raw, edges, place: ([s, t]) => { const [lo, hi] = edges(s), p = raw.put(s, lo + (hi - lo) * t); return p; },
+      locate: (q) => { const [s, h] = raw.where(q), [lo, hi] = edges(s); return [clamp(s, .015, .985), (h - lo) / (hi - lo)]; } };
+  }
+  const designStrip = smoothStrip(DESIGN), TILT = Math.atan2(490, 1013);
+  // Neon: straight runs joined by true arcs. Corner points with the radius of each bend.
+  const NEON = [[1022, 212, 0], [905, 414, .26], [425, 452, .24], [196, 617, .032], [408, 618, .16], [452, 640, 0]].map(([x, y, r]) => [...P([x, y]), r]);
+  function filleted(V, scale) {
+    const out = [], push = (p) => { const l = out[out.length - 1]; if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > .004) out.push(p); };
+    const run = (p) => { const l = out[out.length - 1]; if (!l) { push(p); return; } const n = Math.ceil(Math.hypot(p[0] - l[0], p[1] - l[1]) / .06); for (let i = 1; i <= n; i++) push([l[0] + (p[0] - l[0]) * i / n, l[1] + (p[1] - l[1]) * i / n]); };
+    V.forEach((p, i) => {
+      if (!i || i === V.length - 1) { run([p[0], p[1]]); return; }
+      const leg = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; }, a = leg(V[i - 1]), b = leg(V[i + 1]);
+      const half = Math.acos(clamp(a[0] * b[0] + a[1] * b[1], -1, 1)) / 2, t = Math.min(p[2] * scale / Math.tan(half), .47 * a[2], .47 * b[2]), r = t * Math.tan(half);
+      const m = Math.hypot(a[0] + b[0], a[1] + b[1]) || 1, c = [p[0] + (a[0] + b[0]) / m * r / Math.sin(half), p[1] + (a[1] + b[1]) / m * r / Math.sin(half)];
+      const from = [p[0] + a[0] * t - c[0], p[1] + a[1] * t - c[1]], a0 = Math.atan2(from[1], from[0]);
+      let turn = Math.atan2(p[1] + b[1] * t - c[1], p[0] + b[0] * t - c[0]) - a0; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      const n = Math.max(3, Math.ceil(Math.abs(turn) / .11));
+      run([c[0] + from[0], c[1] + from[1]]);
+      for (let k = 1; k <= n; k++) push([c[0] + r * Math.cos(a0 + turn * k / n), c[1] + r * Math.sin(a0 + turn * k / n)]);
+    });
+    return out;
+  }
+  const nearest = (path, q) => { let d = 1e9; for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], x = b[0] - a[0], y = b[1] - a[1], t = clamp(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1), 0, 1); d = Math.min(d, Math.hypot(q[0] - a[0] - x * t, q[1] - a[1] - y * t)); } return d; };
+
+  // ---- Lamp designs. Light lines and lenses in strip coordinates: s from the inner tip outwards, t from the lower edge up ----
+  const STYLES = {
+    neon: { lines: [{ photo: true }], eyes: [{ photo: 1, r: .25 }, { photo: 0, r: .25 }], cells: true },
+    blade: { lines: [{ pts: [[.05, .34], [.26, .10, .6], [.62, .10, .7], [.93, .08, .12], [.965, .84]] }], eyes: [{ s: .73, t: .56, r: .32, lid: .86 }, { s: .45, t: .60, r: .27, lid: .86 }] },
+    halo: { lines: [{ pts: [[.16, .90], [.55, .93, .5], [.95, .88]], w: .62 }], eyes: [{ s: .72, t: .44, r: .32, halo: .125 }, { s: .42, t: .46, r: .28, halo: .125 }] },
+    matrix: { lines: [{ pts: [[.05, .34], [.26, .09, .6], [.62, .10, .7], [.945, .07, .10], [.96, .93, .10], [.62, .96, .6], [.40, .95]], w: .75 }], even: true, pull: 1.4, eyes: [.80, .65, .50, .35].map((s) => ({ s, t: .5, r: .19, sides: 4, halo: .055 })) },
+    bolt: { lines: [{ pts: [[.04, .46], [.24, .46, .05], [.40, .93, .10], [.95, .92]] }, { pts: [[.27, .34], [.36, .07, .10], [.66, .10, .7], [.95, .09]] }], eyes: [{ s: .77, t: .50, r: .31, lid: .92 }, { s: .50, t: .50, r: .27, lid: .92 }] },
+    hex: { lines: [{ pts: [[.05, .34], [.26, .09, .6], [.62, .10, .7], [.95, .09]], w: .7 }], eyes: [{ s: .73, t: .55, r: .31, sides: 6, halo: .10 }, { s: .43, t: .56, r: .28, sides: 6, halo: .10 }] },
+  };
+  const STYLE_NAMES = { neon: 'Neon S', blade: 'Blade', halo: 'Angel Eyes', matrix: 'Matrix', bolt: 'Bolt', hex: 'Hex' };
+  // Edge of the left lamp glass of each car, metres: ahead, left, up
+  const LIBRARY = {"350Z":[[1.641,0.592,0.653],[1.606,0.609,0.66],[1.537,0.684,0.661],[1.512,0.715,0.658],[1.496,0.731,0.65],[1.48,0.76,0.636],[1.592,0.764,0.605],[1.697,0.758,0.556],[1.774,0.748,0.5],[1.797,0.733,0.473],[1.854,0.691,0.467],[1.907,0.638,0.465],[1.982,0.485,0.469],[1.92,0.504,0.522],[1.807,0.54,0.586]],"A3":[[1.659,0.727,0.534],[1.736,0.637,0.532],[1.851,0.469,0.506],[1.888,0.465,0.453],[1.917,0.455,0.394],[1.865,0.57,0.399],[1.806,0.659,0.403],[1.716,0.749,0.407],[1.626,0.796,0.409],[1.598,0.793,0.465],[1.579,0.784,0.507],[1.578,0.782,0.512],[1.582,0.779,0.516],[1.619,0.753,0.527]],"CELICA":[[1.885,0.678,0.433],[1.849,0.7,0.45],[1.712,0.728,0.543],[1.71,0.72,0.547],[1.707,0.708,0.564],[1.707,0.706,0.59],[1.707,0.688,0.615],[1.707,0.656,0.626],[1.707,0.623,0.615],[1.707,0.61,0.602],[1.767,0.563,0.577],[1.916,0.498,0.5],[1.963,0.477,0.468],[2.011,0.452,0.432],[2.032,0.441,0.41],[1.988,0.539,0.41],[1.924,0.642,0.417]],"CIVIC":[[1.877,0.538,0.529],[1.926,0.492,0.516],[1.982,0.458,0.492],[2.038,0.421,0.451],[2.077,0.388,0.398],[2.084,0.395,0.381],[2.082,0.421,0.375],[2.015,0.559,0.375],[1.967,0.638,0.379],[1.905,0.702,0.381],[1.807,0.753,0.387],[1.76,0.767,0.396],[1.744,0.768,0.407],[1.733,0.752,0.464],[1.733,0.73,0.514],[1.747,0.711,0.529],[1.769,0.687,0.537],[1.794,0.656,0.539]],"ECLIPSE":[[1.846,0.646,0.49],[1.876,0.598,0.491],[1.928,0.472,0.482],[1.969,0.372,0.461],[1.983,0.348,0.451],[2.006,0.334,0.425],[2.03,0.328,0.398],[2.031,0.336,0.387],[2.02,0.371,0.382],[1.988,0.503,0.382],[1.955,0.582,0.381],[1.891,0.671,0.381],[1.77,0.774,0.384],[1.752,0.785,0.385],[1.739,0.784,0.427],[1.743,0.768,0.451],[1.757,0.752,0.463],[1.815,0.693,0.487]],"ESCALADE":[[2.354,0.877,0.409],[2.403,0.828,0.406],[2.438,0.759,0.403],[2.493,0.544,0.392],[2.458,0.56,0.558],[2.411,0.579,0.682],[2.359,0.751,0.691],[2.327,0.803,0.697],[2.285,0.836,0.704],[2.253,0.846,0.71],[2.262,0.862,0.687],[2.287,0.88,0.59],[2.317,0.894,0.411]],"FOCUS":[[1.679,0.719,0.524],[1.766,0.712,0.457],[1.872,0.59,0.442],[1.912,0.506,0.428],[1.935,0.358,0.429],[1.934,0.37,0.446],[1.918,0.397,0.475],[1.87,0.439,0.509],[1.76,0.532,0.564],[1.716,0.571,0.584],[1.627,0.645,0.606],[1.548,0.708,0.607],[1.555,0.723,0.59]],"G35":[[2.074,0.559,0.491],[2.004,0.574,0.556],[1.93,0.599,0.6],[1.827,0.649,0.649],[1.768,0.686,0.668],[1.709,0.747,0.67],[1.669,0.784,0.651],[1.678,0.792,0.642],[1.785,0.795,0.598],[1.909,0.795,0.514],[1.977,0.792,0.443],[2.032,0.755,0.431],[2.094,0.701,0.419],[2.131,0.65,0.411],[2.135,0.633,0.411],[2.134,0.595,0.418],[2.123,0.563,0.427],[2.118,0.555,0.433]],"GOLF":[[1.783,0.705,0.503],[1.779,0.691,0.534],[1.782,0.664,0.552],[1.792,0.63,0.561],[1.837,0.516,0.549],[1.881,0.407,0.525],[1.886,0.396,0.518],[1.895,0.384,0.491],[1.904,0.389,0.453],[1.904,0.401,0.433],[1.898,0.439,0.419],[1.865,0.577,0.415],[1.839,0.643,0.416],[1.82,0.685,0.425],[1.811,0.705,0.437],[1.791,0.708,0.472]],"GTO":[[2.108,0.645,0.527],[2.048,0.709,0.526],[1.986,0.762,0.518],[1.975,0.775,0.505],[1.974,0.783,0.488],[1.987,0.789,0.461],[2.024,0.78,0.433],[2.06,0.764,0.42],[2.15,0.689,0.406],[2.211,0.609,0.397],[2.265,0.498,0.392],[2.305,0.373,0.395],[2.298,0.36,0.41],[2.227,0.394,0.501],[2.157,0.566,0.522]],"IMPREZAWRX":[[1.819,0.68,0.543],[1.928,0.544,0.509],[1.999,0.462,0.475],[2.032,0.439,0.444],[2.047,0.44,0.416],[2.06,0.452,0.381],[2.06,0.477,0.359],[2.055,0.508,0.349],[2.046,0.545,0.354],[2.038,0.561,0.367],[2.013,0.613,0.368],[1.96,0.696,0.368],[1.869,0.752,0.368],[1.824,0.747,0.463],[1.794,0.735,0.515],[1.795,0.709,0.536]],"IS300":[[1.954,0.754,0.354],[1.982,0.743,0.345],[2.018,0.711,0.34],[2.044,0.668,0.337],[2.08,0.581,0.332],[2.137,0.41,0.324],[2.086,0.464,0.426],[2.075,0.475,0.445],[2.062,0.493,0.454],[1.923,0.68,0.488],[1.899,0.707,0.492],[1.888,0.714,0.492],[1.837,0.741,0.487],[1.844,0.752,0.474],[1.901,0.766,0.411],[1.936,0.759,0.372]],"LANCEREVO8":[[2.101,0.548,0.264],[1.991,0.704,0.265],[1.938,0.763,0.268],[1.888,0.791,0.271],[1.781,0.833,0.277],[1.726,0.829,0.37],[1.703,0.821,0.417],[1.709,0.814,0.425],[1.816,0.77,0.421],[1.86,0.743,0.419],[1.885,0.717,0.417],[1.896,0.706,0.417],[2.092,0.461,0.396],[2.115,0.443,0.371],[2.183,0.402,0.277],[2.184,0.412,0.262]],"MIATA":[[1.452,0.711,0.453],[1.462,0.714,0.425],[1.48,0.709,0.411],[1.503,0.698,0.402],[1.564,0.657,0.39],[1.631,0.56,0.386],[1.673,0.452,0.392],[1.686,0.403,0.402],[1.685,0.386,0.414],[1.679,0.38,0.429],[1.667,0.381,0.444],[1.642,0.404,0.464],[1.615,0.44,0.479],[1.559,0.524,0.5],[1.495,0.629,0.507],[1.466,0.676,0.496],[1.453,0.699,0.478]],"MUSTANGGT":[[1.985,0.786,0.516],[1.997,0.762,0.555],[2.008,0.741,0.566],[2.15,0.54,0.577],[2.117,0.559,0.416],[2.103,0.575,0.396],[2.04,0.681,0.394],[1.989,0.763,0.394],[1.954,0.818,0.395]],"NAVIGATOR":[[2.188,0.861,0.906],[2.2,0.851,0.94],[2.221,0.835,0.973],[2.258,0.808,0.996],[2.287,0.773,1.0],[2.336,0.692,1.005],[2.396,0.544,1.009],[2.427,0.515,0.917],[2.456,0.465,0.794],[2.381,0.69,0.795],[2.285,0.824,0.797],[2.185,0.874,0.799]],"PEUGOT":[[1.551,0.696,0.572],[1.621,0.628,0.552],[1.682,0.566,0.526],[1.774,0.47,0.487],[1.838,0.399,0.449],[1.874,0.34,0.403],[1.875,0.349,0.392],[1.866,0.409,0.389],[1.809,0.532,0.388],[1.763,0.615,0.397],[1.718,0.669,0.416],[1.67,0.707,0.446],[1.625,0.723,0.486],[1.569,0.728,0.537],[1.554,0.724,0.552],[1.547,0.712,0.565]],"RSX":[[1.675,0.686,0.566],[1.789,0.581,0.547],[1.905,0.483,0.505],[1.969,0.429,0.464],[2.036,0.387,0.409],[2.048,0.389,0.393],[2.049,0.4,0.387],[2.038,0.431,0.386],[2.028,0.456,0.37],[2.012,0.494,0.359],[1.99,0.535,0.368],[1.973,0.563,0.388],[1.947,0.606,0.392],[1.928,0.639,0.375],[1.909,0.667,0.368],[1.886,0.697,0.372],[1.841,0.739,0.399],[1.723,0.787,0.408],[1.652,0.764,0.502],[1.639,0.746,0.534],[1.642,0.731,0.551]],"RX8":[[1.73,0.788,0.589],[1.729,0.798,0.582],[1.779,0.795,0.542],[1.82,0.783,0.507],[1.865,0.757,0.486],[1.923,0.716,0.475],[1.979,0.654,0.465],[2.05,0.514,0.454],[2.083,0.429,0.448],[1.974,0.48,0.517],[1.888,0.514,0.555],[1.847,0.594,0.569],[1.784,0.707,0.587]],"SKYLINE":[[1.976,0.688,0.545],[2.167,0.407,0.503],[2.194,0.385,0.416],[2.193,0.391,0.403],[2.133,0.553,0.405],[2.065,0.682,0.408],[2.032,0.729,0.409],[1.998,0.76,0.41],[1.938,0.782,0.412],[1.907,0.772,0.509],[1.92,0.747,0.536],[1.944,0.722,0.547]],"SUPRA":[[1.885,0.697,0.498],[1.918,0.712,0.443],[1.94,0.714,0.411],[2.032,0.642,0.407],[2.096,0.559,0.404],[2.138,0.463,0.402],[2.158,0.351,0.403],[2.154,0.339,0.415],[2.074,0.356,0.499],[2.03,0.37,0.521],[1.995,0.397,0.53],[1.889,0.657,0.532],[1.879,0.678,0.514]],"TIBURON":[[1.785,0.672,0.594],[1.84,0.581,0.603],[1.897,0.479,0.598],[1.908,0.464,0.594],[1.964,0.414,0.551],[2.074,0.335,0.446],[2.07,0.379,0.427],[1.967,0.604,0.436],[1.859,0.744,0.445],[1.795,0.768,0.452],[1.752,0.778,0.467],[1.709,0.767,0.547],[1.723,0.752,0.565]],"TT":[[1.54,0.747,0.525],[1.608,0.673,0.546],[1.646,0.596,0.554],[1.685,0.494,0.559],[1.789,0.472,0.482],[1.827,0.463,0.434],[1.864,0.45,0.367],[1.81,0.575,0.367],[1.761,0.652,0.367],[1.675,0.73,0.367],[1.576,0.777,0.367],[1.523,0.784,0.437],[1.453,0.794,0.491]]};
+  // The same for the rear lamps
+  const REAR = {"240SX":[[-1.813,0.699,0.579],[-1.823,0.676,0.595],[-1.835,0.645,0.605],[-1.862,0.561,0.612],[-1.898,0.398,0.614],[-1.907,0.325,0.613],[-1.912,0.324,0.52],[-1.91,0.341,0.516],[-1.903,0.386,0.469],[-1.903,0.402,0.459],[-1.857,0.605,0.458],[-1.821,0.694,0.457],[-1.802,0.727,0.467],[-1.796,0.733,0.486],[-1.799,0.728,0.523],[-1.802,0.72,0.548]],"3000GT":[[-1.948,0.831,0.681],[-1.907,0.853,0.651],[-1.893,0.861,0.627],[-1.907,0.858,0.611],[-1.998,0.821,0.61],[-2.053,0.764,0.611],[-2.083,0.699,0.611],[-2.118,0.569,0.611],[-2.149,0.385,0.611],[-2.156,0.386,0.727],[-2.123,0.565,0.729],[-2.077,0.701,0.727],[-2.039,0.756,0.718],[-1.994,0.8,0.705]],"350Z":[[-1.674,0.642,0.757],[-1.851,0.596,0.728],[-1.914,0.57,0.705],[-1.989,0.519,0.652],[-2.06,0.46,0.577],[-2.018,0.583,0.575],[-1.954,0.666,0.572],[-1.916,0.69,0.571],[-1.77,0.708,0.638],[-1.592,0.71,0.706],[-1.422,0.694,0.772]],"A3":[[-2.038,0.603,0.61],[-2.067,0.499,0.61],[-2.057,0.506,0.714],[-2.037,0.517,0.778],[-2.012,0.543,0.805],[-1.964,0.617,0.817],[-1.933,0.656,0.816],[-1.866,0.705,0.802],[-1.774,0.749,0.768],[-1.748,0.766,0.749],[-1.745,0.769,0.743],[-1.785,0.792,0.607],[-1.87,0.772,0.608],[-1.954,0.731,0.609],[-2.003,0.677,0.61]],"CELICA":[[-1.978,0.69,0.515],[-1.939,0.708,0.526],[-1.909,0.72,0.544],[-1.887,0.727,0.573],[-1.869,0.731,0.601],[-1.858,0.731,0.645],[-1.845,0.73,0.718],[-1.846,0.727,0.724],[-1.93,0.66,0.738],[-1.996,0.552,0.743],[-2.032,0.551,0.535],[-2.042,0.559,0.519],[-2.045,0.565,0.516],[-2.02,0.633,0.511]],"CIVIC":[[-2.074,0.635,0.674],[-2.094,0.575,0.674],[-2.122,0.376,0.672],[-2.125,0.353,0.651],[-2.134,0.338,0.56],[-2.135,0.351,0.528],[-2.134,0.383,0.512],[-2.112,0.547,0.51],[-2.087,0.646,0.511],[-2.064,0.702,0.511],[-2.014,0.747,0.51],[-1.926,0.768,0.513],[-1.903,0.769,0.541],[-1.938,0.749,0.62],[-2.001,0.718,0.67],[-2.044,0.687,0.674]],"ESCALADE":[[-2.089,0.946,0.453],[-2.09,0.945,0.444],[-2.219,0.907,0.444],[-2.25,0.769,0.447],[-2.236,0.765,0.548],[-2.23,0.775,0.782],[-2.228,0.79,0.8],[-2.215,0.833,0.801],[-2.183,0.869,0.801],[-2.124,0.897,0.791],[-2.099,0.905,0.775],[-2.093,0.911,0.755],[-2.089,0.925,0.634],[-2.088,0.926,0.519]],"FOCUS":[[-1.718,0.664,0.944],[-1.552,0.651,1.018],[-1.399,0.633,1.079],[-1.499,0.586,1.14],[-1.555,0.513,1.172],[-1.562,0.491,1.154],[-1.656,0.507,1.091],[-1.757,0.526,1.016],[-1.848,0.548,0.936],[-1.906,0.567,0.872],[-1.866,0.627,0.886],[-1.821,0.651,0.9],[-1.771,0.664,0.919]],"G35":[[-2.181,0.392,0.579],[-2.153,0.529,0.586],[-2.107,0.66,0.595],[-2.058,0.733,0.602],[-1.993,0.773,0.605],[-1.933,0.788,0.609],[-1.902,0.783,0.654],[-1.871,0.777,0.7],[-1.873,0.771,0.714],[-1.897,0.758,0.727],[-1.972,0.703,0.755],[-2.031,0.63,0.78],[-2.057,0.579,0.791],[-2.074,0.531,0.799],[-2.082,0.527,0.791],[-2.111,0.497,0.723],[-2.122,0.476,0.704],[-2.146,0.388,0.682],[-2.167,0.294,0.659],[-2.173,0.28,0.649],[-2.198,0.25,0.593],[-2.197,0.246,0.573]],"GOLF":[[-1.955,0.553,0.751],[-1.969,0.527,0.735],[-1.985,0.51,0.631],[-1.985,0.501,0.541],[-1.96,0.627,0.541],[-1.936,0.691,0.541],[-1.898,0.727,0.541],[-1.696,0.785,0.541],[-1.761,0.758,0.636],[-1.793,0.731,0.705],[-1.801,0.712,0.755],[-1.897,0.677,0.757],[-1.931,0.631,0.756]],"GTO":[[-2.168,0.717,0.582],[-2.043,0.786,0.581],[-2.012,0.793,0.598],[-2.003,0.793,0.627],[-2.011,0.787,0.671],[-2.044,0.769,0.712],[-2.139,0.722,0.754],[-2.235,0.637,0.778],[-2.269,0.551,0.788],[-2.285,0.531,0.73],[-2.291,0.503,0.648],[-2.285,0.482,0.588],[-2.247,0.614,0.583]],"IMPREZAWRX":[[-1.95,0.716,0.714],[-1.911,0.732,0.717],[-1.864,0.748,0.715],[-1.835,0.763,0.703],[-1.828,0.776,0.68],[-1.827,0.784,0.639],[-1.842,0.802,0.584],[-1.87,0.797,0.534],[-1.922,0.781,0.497],[-1.966,0.758,0.485],[-1.999,0.724,0.481],[-2.022,0.676,0.478],[-2.051,0.536,0.477],[-2.064,0.474,0.477],[-2.075,0.42,0.477],[-2.073,0.452,0.56],[-2.055,0.495,0.648],[-2.04,0.535,0.677],[-2.01,0.618,0.696],[-1.99,0.676,0.707]],"IS300":[[-2.074,0.697,0.474],[-2.109,0.63,0.474],[-2.141,0.463,0.476],[-2.14,0.478,0.531],[-2.14,0.511,0.649],[-2.128,0.532,0.715],[-2.097,0.636,0.708],[-2.051,0.694,0.684],[-2.001,0.727,0.648],[-1.905,0.773,0.524],[-1.88,0.782,0.47],[-1.995,0.751,0.472]],"LANCEREVO8":[[-1.907,0.806,0.485],[-1.908,0.811,0.431],[-1.98,0.783,0.433],[-2.015,0.742,0.433],[-2.053,0.649,0.434],[-2.1,0.422,0.434],[-2.083,0.498,0.552],[-2.051,0.539,0.616],[-2.028,0.649,0.609],[-1.998,0.723,0.603],[-1.973,0.749,0.594],[-1.917,0.791,0.552],[-1.916,0.794,0.544]],"MIATA":[[-1.818,0.704,0.572],[-1.846,0.679,0.586],[-1.873,0.655,0.595],[-1.911,0.608,0.6],[-1.958,0.512,0.597],[-1.979,0.461,0.59],[-1.991,0.436,0.581],[-2.004,0.413,0.56],[-2.013,0.401,0.541],[-2.02,0.393,0.509],[-2.018,0.395,0.473],[-2.013,0.41,0.451],[-2.007,0.431,0.438],[-1.999,0.466,0.43],[-1.977,0.54,0.428],[-1.944,0.614,0.428],[-1.903,0.665,0.429],[-1.862,0.696,0.436],[-1.832,0.714,0.447],[-1.805,0.726,0.464],[-1.792,0.731,0.511],[-1.797,0.723,0.546]],"NAVIGATOR":[[-2.417,0.799,0.883],[-2.405,0.803,1.165],[-2.408,0.805,1.177],[-2.393,0.855,1.176],[-2.364,0.903,1.173],[-2.267,0.928,1.165],[-2.228,0.932,1.156],[-2.206,0.938,1.129],[-2.167,0.956,1.005],[-2.135,0.952,0.863],[-2.352,0.923,0.871],[-2.384,0.904,0.871],[-2.408,0.863,0.872],[-2.422,0.799,0.873]],"PEUGOT":[[-1.788,0.594,0.691],[-1.742,0.634,0.708],[-1.684,0.669,0.714],[-1.617,0.701,0.718],[-1.476,0.744,0.713],[-1.454,0.755,0.699],[-1.452,0.767,0.681],[-1.486,0.782,0.646],[-1.523,0.782,0.627],[-1.614,0.769,0.592],[-1.692,0.748,0.565],[-1.733,0.72,0.551],[-1.771,0.68,0.542],[-1.803,0.636,0.535],[-1.822,0.566,0.533],[-1.824,0.554,0.542],[-1.818,0.561,0.598],[-1.808,0.573,0.659]],"RSX":[[-2.007,0.661,0.561],[-1.97,0.735,0.561],[-1.934,0.758,0.559],[-1.769,0.792,0.558],[-1.84,0.761,0.655],[-1.868,0.745,0.684],[-1.939,0.72,0.7],[-1.958,0.703,0.701],[-2.0,0.599,0.701],[-2.023,0.516,0.7],[-2.049,0.357,0.694],[-2.056,0.315,0.675],[-2.066,0.285,0.645],[-2.085,0.238,0.562],[-2.071,0.38,0.563],[-2.069,0.406,0.547],[-2.063,0.439,0.541],[-2.059,0.471,0.548],[-2.054,0.497,0.562],[-2.042,0.542,0.562],[-2.038,0.564,0.548],[-2.028,0.602,0.54],[-2.019,0.635,0.544]],"RX8":[[-1.783,0.737,0.738],[-1.789,0.728,0.752],[-1.847,0.697,0.764],[-1.9,0.656,0.774],[-1.947,0.604,0.78],[-2.006,0.453,0.774],[-2.031,0.412,0.733],[-2.052,0.368,0.634],[-2.016,0.518,0.633],[-1.958,0.659,0.636],[-1.922,0.709,0.64],[-1.851,0.738,0.674]],"SENTRA":[[-2.014,0.679,0.63],[-1.966,0.727,0.6],[-1.914,0.763,0.554],[-1.893,0.775,0.513],[-1.878,0.78,0.42],[-1.963,0.75,0.422],[-2.019,0.71,0.422],[-2.082,0.618,0.423],[-2.12,0.488,0.423],[-2.115,0.518,0.51],[-2.096,0.546,0.594],[-2.072,0.57,0.666]],"SKYLINE":[[-2.227,0.358,0.648],[-2.215,0.379,0.697],[-2.201,0.426,0.729],[-2.166,0.529,0.772],[-2.148,0.534,0.783],[-2.104,0.545,0.784],[-2.077,0.668,0.783],[-2.068,0.729,0.766],[-2.064,0.759,0.738],[-2.062,0.783,0.693],[-2.062,0.799,0.641],[-2.062,0.803,0.633],[-2.062,0.809,0.622],[-2.062,0.812,0.613],[-2.063,0.828,0.505],[-2.126,0.81,0.505],[-2.148,0.79,0.505],[-2.166,0.757,0.505],[-2.204,0.627,0.506],[-2.228,0.481,0.506],[-2.241,0.357,0.506],[-2.24,0.345,0.532]],"SUPRA":[[-2.144,0.393,0.617],[-2.118,0.51,0.617],[-2.1,0.586,0.617],[-2.078,0.637,0.618],[-2.067,0.665,0.62],[-2.052,0.661,0.646],[-2.046,0.653,0.673],[-2.048,0.629,0.703],[-2.06,0.585,0.723],[-2.085,0.51,0.727],[-2.112,0.395,0.729],[-2.133,0.233,0.73],[-2.143,0.202,0.71],[-2.157,0.183,0.676],[-2.166,0.174,0.632],[-2.168,0.189,0.616]],"TIBURON":[[-1.874,0.776,0.575],[-1.924,0.755,0.539],[-1.969,0.711,0.51],[-1.996,0.662,0.5],[-2.026,0.586,0.499],[-2.063,0.45,0.496],[-2.054,0.436,0.5],[-2.018,0.499,0.621],[-1.975,0.54,0.698],[-1.952,0.589,0.731],[-1.939,0.612,0.734],[-1.905,0.663,0.726],[-1.863,0.711,0.705],[-1.8,0.774,0.659],[-1.808,0.785,0.627]],"TT":[[-1.771,0.671,0.585],[-1.714,0.734,0.558],[-1.612,0.795,0.511],[-1.68,0.79,0.459],[-1.724,0.787,0.415],[-1.817,0.738,0.423],[-1.896,0.67,0.43],[-1.945,0.593,0.435],[-1.99,0.482,0.439],[-1.93,0.492,0.541],[-1.843,0.501,0.615],[-1.814,0.593,0.603]]};
+  // Coarse bodies, centimetres: rear end, front end, then per station the height and six half widths. ANY is a typical car
+  const BODY = {"240SX":[-205,234,40,39,39,39,40,40,40,64,48,71,72,71,36,33,73,69,76,77,76,75,71,79,74,79,79,79,74,63,87,82,82,82,79,68,59,98,82,82,82,76,66,59,104,81,82,82,73,66,58,105,57,57,57,57,57,57,90,72,72,72,72,67,63,67,80,81,82,81,78,70,60,81,81,81,81,81,77,55,78,80,80,80,78,74,49,73,74,74,74,73,71,42,66,68,68,68,66,64,35,55,61,62,62,62,59,31,36,36,40,40,40,41],"3000GT":[-229,228,51,28,28,28,31,34,30,76,33,72,76,74,43,43,80,75,83,85,85,81,79,83,85,87,89,89,87,79,91,91,91,91,90,83,60,106,92,92,92,86,73,62,112,91,76,69,61,64,58,111,88,84,81,77,68,59,96,87,84,81,77,70,67,78,89,90,90,89,87,57,73,89,89,89,89,89,81,67,86,88,89,88,85,77,57,79,81,82,81,66,50,50,62,67,69,71,68,43,40,44,46,49,49,47,45,36,12,13,27,41,40,40],"350Z":[-215,216,49,40,40,45,45,43,42,75,54,69,67,64,53,36,81,73,77,75,73,66,59,85,85,88,88,82,72,65,91,73,73,73,89,75,64,104,88,90,89,81,71,64,114,88,82,76,70,67,64,116,87,81,75,68,66,64,103,86,80,74,67,75,69,82,86,87,89,87,81,74,78,89,89,89,89,84,75,73,89,89,89,89,86,67,65,83,85,83,78,54,54,57,64,66,67,66,64,47,51,45,46,49,50,44,44,46,25,25,27,29,29,21],"A3":[-217,203,47,30,30,30,34,38,37,82,47,66,68,61,59,56,94,74,77,78,76,72,61,107,86,86,83,79,69,62,118,86,86,86,77,67,57,121,86,86,82,78,67,59,122,86,87,82,77,68,60,120,76,76,76,76,68,60,113,73,73,73,73,68,63,92,87,86,86,84,77,55,75,88,88,88,88,83,76,70,87,87,87,86,80,74,64,79,79,79,78,69,65,57,66,68,69,67,47,47,50,43,47,53,51,41,37,36,27,33,35,34,32,28],"CELICA":[-218,219,47,22,22,22,31,36,37,77,61,67,70,60,49,27,81,77,79,79,73,71,71,86,82,84,84,80,76,65,94,86,86,86,82,74,61,105,82,85,85,80,68,59,111,80,77,75,72,66,60,113,59,59,59,59,59,59,103,74,74,74,74,66,64,85,80,84,85,83,75,59,73,86,86,86,86,84,76,67,62,62,86,85,81,75,60,74,78,80,77,72,53,52,61,64,65,66,48,44,42,28,37,43,45,42,36,36,26,26,26,27,27,24],"CIVIC":[-224,222,39,17,17,42,48,50,47,80,71,76,76,60,58,57,83,77,80,80,76,73,68,86,79,82,81,79,76,69,99,83,83,83,79,72,64,114,84,84,82,76,65,58,118,82,85,82,74,65,57,117,70,61,53,44,49,53,106,70,63,57,50,56,62,83,81,81,81,81,76,71,70,84,84,84,84,80,76,64,47,65,83,83,78,73,58,78,79,79,76,54,54,52,66,69,70,71,41,41,39,42,42,52,53,50,49,35,35,35,35,35,35,35],"COROLLA":[-205,208,52,49,49,49,49,53,54,75,73,73,73,75,36,30,97,71,71,76,74,72,67,104,74,74,77,76,74,66,115,80,80,80,76,69,59,128,82,82,82,75,66,57,132,79,79,80,75,65,57,132,51,51,51,51,51,51,125,54,54,54,54,54,54,98,72,72,71,70,68,72,90,82,82,82,82,78,74,84,80,80,80,80,78,73,78,72,72,72,73,74,71,74,71,71,71,71,71,69,70,68,68,68,68,68,68,67,66,66,66,66,66,66],"ECLIPSE":[-215,204,53,23,23,40,48,49,46,80,64,68,68,62,40,43,82,75,76,76,74,66,62,84,80,82,82,79,74,60,92,85,85,85,83,72,51,104,85,85,85,81,64,55,111,85,85,85,73,64,57,111,84,80,76,73,65,57,105,84,80,77,73,64,59,85,84,73,72,83,76,69,71,84,84,84,84,84,78,69,84,84,84,84,81,69,62,82,82,82,82,78,70,56,66,66,66,66,66,66,51,42,42,42,42,42,42,48,28,28,28,28,28,28],"ESCALADE":[-235,257,87,32,32,32,32,32,32,102,74,74,91,90,84,77,131,93,93,93,89,83,75,147,98,98,94,87,79,72,153,95,95,96,85,77,70,151,101,101,97,87,78,72,150,98,100,93,86,78,72,147,80,80,80,77,70,62,143,66,66,66,66,66,66,117,80,80,80,80,83,76,89,99,99,99,98,93,89,83,97,97,97,97,93,88,79,94,94,94,93,90,87,78,77,77,77,77,77,77,71,54,54,54,55,48,47,58,28,28,28,28,10,8],"FOCUS":[-221,206,43,27,27,27,37,41,40,78,52,68,70,12,9,5,93,71,79,78,72,69,47,112,53,84,81,77,68,58,123,60,60,83,76,66,59,127,82,84,83,76,68,60,129,82,85,83,75,67,59,127,80,76,71,67,62,58,118,80,78,76,74,68,61,95,81,84,84,83,76,69,78,73,73,73,84,81,72,70,54,54,84,83,78,73,63,76,79,79,77,73,58,53,68,70,72,72,61,43,45,53,58,62,64,62,45,37,11,25,36,40,42,41],"G35":[-231,231,41,37,37,37,37,39,29,67,33,56,72,66,51,42,84,75,79,79,78,73,67,87,86,88,85,83,79,69,96,90,90,90,87,79,65,111,91,91,89,85,72,62,120,87,88,88,79,70,63,121,86,83,80,77,69,61,112,86,83,80,77,68,67,91,86,87,88,86,79,71,77,90,90,90,90,86,80,71,89,89,89,89,88,79,66,86,87,87,83,60,60,58,73,73,76,71,53,50,49,49,41,56,55,34,24,35,20,20,27,27,28,28],"GOLF":[-214,206,45,26,26,26,35,42,42,84,57,67,71,35,27,20,95,70,76,76,72,69,60,119,78,85,79,72,64,54,126,83,83,83,75,65,58,125,84,85,83,76,68,60,126,83,86,81,76,68,60,123,83,77,72,66,61,55,115,83,72,62,51,63,62,82,83,84,83,82,81,78,77,60,60,73,87,82,77,71,75,75,86,84,79,75,64,75,77,79,77,74,71,56,65,68,73,72,40,44,45,33,38,48,61,58,43,38,17,17,17,24,31,32],"GTO":[-241,241,52,22,22,22,26,31,30,91,48,64,67,56,58,48,94,71,76,78,75,73,68,95,82,83,85,82,78,71,105,90,90,90,87,77,58,118,91,91,91,85,71,64,125,86,90,90,81,71,64,123,87,75,68,61,61,61,112,86,77,67,57,68,67,92,87,89,89,89,81,71,78,91,91,91,91,84,76,72,88,88,88,88,82,73,66,79,81,81,79,74,65,58,67,69,70,69,44,44,48,41,34,50,48,43,34,40,8,8,23,25,23,23],"HUMMER":[-243,234,23,7,7,54,54,54,54,94,71,99,99,77,35,45,150,98,101,98,96,91,87,152,101,101,98,95,91,88,150,71,71,99,95,92,88,152,96,98,101,98,93,89,153,96,100,97,94,89,89,152,96,100,95,90,86,89,149,87,87,87,87,87,87,147,96,94,92,90,92,67,100,103,103,103,103,98,94,95,102,102,102,102,98,95,91,73,73,73,98,97,79,84,68,63,94,96,91,82,78,50,70,73,68,44,43,36,46,46,46,44,38,39],"IMPREZAWRX":[-210,210,69,42,42,42,42,44,37,80,70,70,70,70,70,68,82,80,80,80,80,78,74,85,84,84,85,84,80,73,101,87,87,87,82,73,64,119,84,86,86,74,67,61,119,82,85,85,75,66,60,121,50,50,50,50,60,60,113,75,72,69,71,66,61,89,81,69,75,82,76,70,75,87,87,87,87,81,74,76,66,66,87,85,72,22,62,79,79,79,79,76,72,58,73,73,73,73,56,56,51,61,61,61,61,45,45,49,38,38,38,38,38,37],"IS300":[-224,225,41,42,42,42,50,50,49,80,71,74,74,64,63,60,83,76,79,79,76,73,71,87,79,82,82,80,77,70,102,85,85,85,81,72,64,120,86,86,85,76,66,59,121,83,86,86,74,65,57,118,58,58,58,58,57,56,113,66,66,66,66,60,59,88,74,74,74,74,74,69,73,86,86,86,85,81,70,67,86,86,86,86,80,71,61,81,82,83,80,72,60,53,76,77,78,74,49,49,46,50,62,65,60,36,36,30,39,39,39,41,41,42],"LANCEREVO8":[-212,223,69,45,45,45,45,47,9,76,73,73,73,73,73,68,77,82,82,82,82,76,70,80,85,85,85,83,76,71,144,88,88,75,55,55,55,115,87,88,82,72,64,58,117,84,84,81,72,63,58,115,71,71,71,55,49,58,108,63,63,63,63,63,63,83,74,73,72,77,75,72,66,88,88,88,88,81,77,59,87,87,87,86,80,75,55,74,74,74,74,73,58,50,50,50,50,50,50,47,46,42,42,42,42,42,42,41,12,12,12,12,12,12],"MIATA":[-212,183,38,34,34,34,35,41,40,67,63,63,65,53,50,39,68,65,71,72,70,69,66,70,76,78,79,78,76,72,72,83,83,83,83,81,78,99,59,59,84,80,63,55,107,79,69,60,50,54,58,106,58,58,58,58,58,58,89,78,76,73,70,66,62,69,80,81,83,83,83,77,68,43,43,63,84,82,77,63,80,80,80,81,79,73,56,71,73,75,74,58,61,48,54,59,63,64,61,38,43,18,18,43,47,45,42,37,16,16,16,27,27,26],"MUSTANGGT":[-227,228,76,8,8,8,8,8,8,90,82,82,82,82,78,65,90,83,83,83,83,83,78,93,87,87,87,87,85,77,104,93,93,93,88,80,69,117,56,74,92,87,73,65,123,88,90,84,78,72,65,122,85,81,77,73,69,65,108,85,83,81,79,75,72,84,86,90,90,90,87,76,83,92,92,92,92,85,72,79,91,91,91,91,84,72,71,85,85,85,84,80,74,68,69,69,69,69,69,60,64,51,51,51,51,51,50,61,22,22,22,22,22,22],"NAVIGATOR":[-251,254,110,16,16,16,16,37,38,151,79,79,79,80,87,56,181,93,93,93,93,83,70,188,96,96,96,92,81,69,188,100,100,100,93,80,71,159,102,102,102,98,91,85,189,97,99,91,83,75,67,181,97,98,95,93,76,71,178,95,83,86,89,81,72,151,84,84,84,84,84,66,125,99,99,99,99,92,87,122,98,98,98,98,91,84,118,91,91,90,90,87,79,114,46,46,46,46,53,66,109,45,45,45,45,51,50,105,34,34,34,34,18,7],"PEUGOT":[-190,193,45,32,32,32,36,54,54,75,70,70,74,67,65,63,89,79,79,79,76,69,58,103,54,54,82,78,65,53,117,81,81,81,73,63,54,122,80,83,81,72,63,55,123,78,74,71,67,38,51,120,78,73,68,63,58,53,110,71,71,71,71,65,60,90,79,81,78,74,71,70,80,82,82,82,82,77,67,68,81,81,81,81,78,75,60,76,76,77,77,74,65,53,69,63,67,68,65,49,46,51,42,52,54,47,39,41,13,13,13,40,40,17],"RSX":[-219,219,50,29,29,33,37,40,39,82,62,70,71,62,44,42,85,73,77,77,76,74,68,92,81,84,82,80,75,63,101,86,86,86,82,72,61,112,83,86,85,81,68,60,118,84,86,85,78,68,59,118,57,57,57,57,57,57,108,50,50,50,50,57,64,87,84,83,83,82,79,72,73,87,87,87,87,82,76,65,86,86,86,86,79,74,58,79,79,79,77,53,53,48,66,68,69,66,57,39,36,40,40,45,45,44,43,32,8,7,14,16,15,15],"RX7":[-225,204,40,25,25,25,31,31,25,68,30,63,67,43,27,30,69,68,75,76,74,72,68,74,79,80,81,80,74,72,83,86,86,86,85,75,49,97,87,87,87,81,64,56,104,83,86,68,51,54,56,104,81,72,63,61,58,56,90,82,76,69,63,68,62,69,84,83,87,87,83,61,63,87,87,87,87,86,82,58,87,87,87,87,87,82,53,81,81,82,83,81,75,45,73,73,74,74,73,64,36,41,46,51,53,51,51,31,7,7,19,30,32,32],"RX8":[-222,222,56,28,28,28,33,37,36,83,36,54,64,66,26,8,87,66,76,76,74,68,64,90,82,86,84,80,75,70,102,88,88,88,85,75,57,114,88,88,86,80,68,61,120,87,86,85,77,67,61,118,85,78,71,63,60,57,104,85,80,75,70,65,62,83,85,85,86,85,80,72,76,88,88,88,88,87,71,70,89,89,89,89,88,84,63,80,81,81,81,78,61,55,57,60,61,66,63,46,45,11,38,38,43,47,47,41,7,7,28,32,34,34],"SENTRA":[-225,226,38,41,41,41,44,39,35,76,61,72,67,52,46,42,80,74,77,78,74,71,65,82,78,81,82,81,77,72,99,84,84,84,81,70,58,118,85,85,84,76,65,57,121,81,86,83,73,65,56,120,43,43,43,43,47,51,110,79,73,68,62,59,59,85,80,77,74,75,77,71,72,85,85,85,85,82,75,66,67,83,84,83,80,76,60,78,79,80,80,71,69,52,70,72,73,71,42,42,39,39,49,54,54,46,44,34,8,8,29,30,27,21],"SKYLINE":[-231,223,43,26,26,45,51,52,51,78,75,80,82,76,69,64,81,81,84,85,83,81,77,82,86,88,88,86,82,77,91,90,90,90,89,80,66,107,90,90,89,82,69,60,114,86,87,86,78,67,59,114,85,79,74,68,53,58,106,76,76,76,76,67,64,81,86,86,86,85,81,73,73,89,89,89,89,85,79,69,89,89,89,89,83,76,64,81,81,81,81,78,74,60,58,58,58,58,58,57,56,43,43,43,43,43,41,54,30,30,30,30,30,30],"SUPRA":[-226,225,60,33,33,42,45,46,43,75,68,68,68,68,64,41,85,71,76,76,75,69,60,86,83,85,85,83,75,62,94,92,92,92,90,75,60,104,64,64,92,87,70,58,111,88,72,67,63,59,56,110,86,80,74,69,62,56,94,86,72,72,72,74,68,75,87,89,91,90,89,77,71,92,92,92,92,92,85,67,78,78,90,90,85,77,60,78,80,80,80,73,69,52,67,68,62,68,65,33,45,52,52,49,54,54,50,39,29,30,35,39,40,39],"TIBURON":[-220,211,44,35,35,35,35,29,31,67,40,62,68,60,34,30,80,75,79,79,76,70,65,87,84,86,85,82,77,66,95,89,89,89,85,78,62,106,75,88,87,84,69,62,113,86,84,81,79,67,60,113,75,75,74,74,67,60,104,75,75,75,75,68,65,83,86,86,87,87,82,74,73,88,88,88,88,85,81,69,86,86,86,85,82,78,63,70,70,70,70,70,70,58,39,39,39,39,39,45,52,35,35,35,35,35,37,48,32,32,32,32,32,32],"TT":[-208,197,38,27,27,37,38,34,33,58,57,64,64,60,51,39,67,75,77,75,74,68,61,74,75,85,86,80,75,67,86,59,59,87,83,72,50,101,86,86,84,79,64,56,110,86,85,76,66,63,59,113,86,82,77,73,63,61,105,86,82,78,73,67,62,85,86,87,86,85,76,57,73,59,59,73,87,83,75,68,77,84,85,83,79,71,63,76,76,77,72,67,61,56,66,65,66,64,46,46,45,46,46,49,44,43,39,35,32,21,33,33,28,25],"ANY":[-220,219,46,30,30,36,37,40,38,76,61,68,70,63,50,42,82,74,77,78,76,72,67,86,82,84,84,80,76,68,99,86,86,86,82,72,60,113,84,86,85,80,68,59,118,84,85,82,74,66,59,118,79,75,71,63,60,58,107,78,74,72,71,66,62,84,84,84,84,83,78,71,73,87,87,87,87,83,76,68,85,85,86,86,80,74,62,78,79,80,78,73,65,54,66,68,69,68,58,46,46,43,44,50,51,45,43,38,24,24,28,31,32,29]};
+  const BODY_U = [0, .025, .06, .11, .18, .28, .38, .48, .58, .68, .78, .86, .92, .96, .985, 1], BODY_H = [.12, .3, .5, .68, .84, .95];
+  function bodyMesh(list, inset) {
+    const g = new Mesh(), [x0, x1] = list, nu = BODY_U.length, ring = 14;
+    const add = (x, y, z) => g.add([x, y, z], [0, 0, 1], 0, 0, 0);
+    BODY_U.forEach((u, i) => {
+      const a = list.slice(2 + i * 7, 9 + i * 7).map((q) => q / 100), x = (x0 + inset * 100 + u * (x1 - x0 - inset * 200)) / 100, top = a[0] - inset, half = a.slice(1).map((w) => Math.max(0, w - inset));
+      add(x, half[0], .12 * top); for (let k = 1; k < 6; k++) add(x, half[k], BODY_H[k] * top); add(x, half[5] * .8, top);
+      add(x, -half[5] * .8, top); for (let k = 5; k > 0; k--) add(x, -half[k], BODY_H[k] * top); add(x, -half[0], .12 * top);
+    });
+    for (let i = 0; i < nu - 1; i++) for (let k = 0; k < ring; k++) { const a = i * ring + k, b = i * ring + (k + 1) % ring; g.quad(a, b, b + ring, a + ring); }
+    for (const o of [0, (nu - 1) * ring]) for (let k = 1; k < ring - 1; k++) g.i.push(o, o + k, o + k + 1);
+    g.n = g.i.length; return g;
+  }
+  // How the marked points are shifted against the known edge, or null when they belong to another lamp
+  function shiftOf(marks, line) {
+    let d = [0, 0, 0], rest = 1;
+    for (let k = 0; k < 40; k++) {
+      let sum = [0, 0, 0], e2 = 0;
+      for (const m of marks) {
+        let best = null;
+        line.forEach((a, i) => { const b = line[(i + 1) % line.length], e = sub(b, a), p = m.map((x, j) => x - d[j] - a[j]), t = clamp(dot(p, e) / (dot(e, e) || 1), 0, 1), r = p.map((x, j) => x - e[j] * t), l = dot(r, r); if (!best || l < best.l) best = { l, r }; });
+        sum = along(sum, best.r); e2 += best.l;
+      }
+      d = along(d, sum, 1 / marks.length); d[1] = 0; rest = Math.sqrt(e2 / marks.length);
+    }
+    return rest < .035 && Math.hypot(...d) < 1.2 ? d : null;
+  }
+  // Lamp axes from the contour: x and y in the plane of the glass as on the photo, z outwards; `k` metres per unit
+  function frameOf(pts) {
+    const c = [0, 1, 2].map((i) => pts.reduce((a, p) => a + p[i], 0) / pts.length);
+    let n = [0, 0, 0];
+    pts.forEach((p, i) => { n = along(n, cross(sub(p, c), sub(pts[(i + 1) % pts.length], c))); });
+    n = unitVector(n);
+    if (dot(n, [1, .5, .4]) < 0) n = n.map((x) => -x);
+    let A = pts[0], B = pts[1], far = 0;
+    for (const a of pts) for (const b of pts) { const d = Math.hypot(...sub(a, b)); if (d > far && a[0] - a[1] > b[0] - b[1]) { far = d; A = a; B = b; } }
+    const d = sub(B, A), e = unitVector(along(d, n, -dot(d, n))), g = cross(n, e), C = Math.cos(TILT), S = Math.sin(TILT);
+    return { c, n, u: along(e.map((x) => x * C), g, -S), v: along(e.map((x) => x * S), g, C), k: far / designStrip.l };
+  }
+  const toLocal = (f, p) => { const d = sub(p, f.c); return [dot(d, f.u) / f.k, dot(d, f.v) / f.k, dot(d, f.n) / f.k]; };
+  const toCar = (f, q) => f.c.map((x, i) => x + f.k * (q[0] * f.u[i] + q[1] * f.v[i] + q[2] * f.n[i]));
+
+  // The design bent to the marked contour. Round and straight parts stay round and straight, only their place and size follow the lamp.
+  function buildLamp(model) {
+    const f = frameOf(model.pts), L = model.pts.map((p) => toLocal(f, p));
+    if (L.reduce((a, p, i) => { const q = L[(i + 1) % L.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) > 0) L.reverse(); // clockwise, like the design
+    const grow = model.size / 1000 / f.k, n = L.length;
+    let poly = L.map((p, i) => { // move every corner outwards
+      const a = L[(i + n - 1) % n], b = L[(i + 1) % n], o = (s, t) => { const l = Math.hypot(t[0] - s[0], t[1] - s[1]) || 1; return [-(t[1] - s[1]) / l, (t[0] - s[0]) / l]; };
+      const p1 = o(a, p), p2 = o(p, b), h = [p1[0] + p2[0], p1[1] + p2[1]], m = grow * 2 / Math.max(.8, h[0] * h[0] + h[1] * h[1]);
+      return [p[0] + h[0] * m, p[1] + h[1] * m];
+    });
+    for (let r = 0; r < 2; r++) poly = poly.flatMap((p, i) => { const q = poly[(i + 1) % poly.length], w = r ? .25 : .12; return [[p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w], [p[0] + (q[0] - p[0]) * (1 - w), p[1] + (q[1] - p[1]) * (1 - w)]]; });
+    const outline = poly.flatMap((p, i) => { const q = poly[(i + 1) % poly.length], m = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .03)); return Array.from({ length: m }, (_, j) => [p[0] + (q[0] - p[0]) * j / m, p[1] + (q[1] - p[1]) * j / m]); });
+    // Glass: exact at the marked edge, one calm curve inside it
+    const cs = Math.cos(TILT), sn = Math.sin(TILT), terms = (x, y) => [1, x, y, (x * cs + y * sn) ** 2], lifted = model.lift / 1000 / f.k;
+    const co = leastSquares(L.map((p) => terms(p[0], p[1])), L.map((p) => p[2]), [0, .02, .05, .08]), calm = (x, y) => terms(x, y).reduce((a, q, i) => a + q * co[i], 0);
+    const rest = L.map((p) => p[2] - calm(p[0], p[1])), base = (x, y) => calm(x, y) + lifted;
+    const edgeZ = (x, y) => { let a = 0, w = 0; for (let i = 0; i < n; i++) { const q = 1 / ((x - L[i][0]) ** 2 + (y - L[i][1]) ** 2 + .004) ** 2; a += rest[i] * q; w += q; } return base(x, y) + a / w; };
+    const skin = (x, y, d) => { const k = smooth(.17, 0, d); return base(x, y) + (k > 0 ? (edgeZ(x, y) - base(x, y)) * k : 0); };
+    const on = (q, dz) => [q[0], q[1], base(q[0], q[1]) + dz];
+
+    const own = smoothStrip(poly), warp = (q) => own.place(designStrip.locate(q)), room = (q) => inside(outline, q[0], q[1]);
+    const heightAt = (q) => { const s = designStrip.locate(q)[0], a = own.edges(s), b = designStrip.edges(s); return (a[1] - a[0]) / (b[1] - b[0]); };
+    const fit = clamp((heightAt(EYES[0].c) + heightAt(EYES[1].c)) / 2, .45, 1.15);
+    const tuck = (q, min) => { // push a point inwards until it is `min` away from the edge
+      let p = [q[0], q[1]];
+      for (let i = 0; i < 24; i++) { const d = room(p); if (d >= min) break; const h = .004, gx = room([p[0] + h, p[1]]) - room([p[0] - h, p[1]]), gy = room([p[0], p[1] + h]) - room([p[0], p[1] - h]), l = Math.hypot(gx, gy) || 1; p = [p[0] + gx / l * (min - d) * .8, p[1] + gy / l * (min - d) * .8]; }
+      return p;
+    };
+    const g = new Mesh(), rim = new Mesh(), glass = new Mesh();
+
+    // ---- Everything inside looks where the car goes ----
+    // F: ahead, A: to the left, B: up. If the glass faces almost sideways, F leans towards it just enough to stay visible.
+    const axisOf = (i) => [f.u[i], f.v[i], f.n[i]], neg = (p) => p.map((x) => -x);
+    let F = axisOf(0);
+    for (let i = 0; i < 40 && F[2] < .42; i++) F = unitVector(along(F, [0, 0, 1], .05));
+    const B = unitVector(along(axisOf(2), F, -dot(axisOf(2), F))), left = axisOf(1), A0 = along(along(left, F, -dot(left, F)), B, -dot(left, B)), A = unitVector(A0);
+    const front = (p) => [dot(p, A), dot(p, B)], at = (q, t) => [0, 1, 2].map((i) => A[i] * q[0] + B[i] * q[1] + F[i] * t);
+    const hit = (q) => { let t = 0; for (let i = 0; i < 12; i++) { const p = at(q, t); t -= (p[2] - base(p[0], p[1])) / F[2] * .9; } return t; }; // the glass in front of a point
+    const under = (pts, gap) => Math.min(...pts.map(hit)) - gap / F[2]; // how far ahead a flat part may stand
+    const rimPath = outline.map((q) => [q[0], q[1], edgeZ(q[0], q[1])]), frontEdge = rimPath.map(front), frontRoom = (q) => inside(frontEdge, q[0], q[1]);
+    const sweep = (path, profile, m, closed) => { // cross-section [sideways, ahead] carried along a path, always pointing ahead
+      const N = path.length, S = path.map((p, i) => { const T = unitVector(sub(path[closed ? (i + 1) % N : Math.min(N - 1, i + 1)], path[closed ? (i + N - 1) % N : Math.max(0, i - 1)])); return unitVector(cross(T, F)); });
+      let len = 0; const run = path.map((p, i) => (i ? len += Math.hypot(...sub(p, path[i - 1])) : 0));
+      for (let k = 0; k < profile.length - 1; k++) {
+        const a = profile[k], b = profile[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), z0 = g.v.length / 10;
+        path.forEach((p, i) => { const nor = unitVector(along(S[i].map((x) => x * -(b[1] - a[1]) / l), F, (b[0] - a[0]) / l)); for (const q of [a, b]) g.add(along(along(p, S[i], q[0]), F, q[1]), nor, run[i], -q[1], m); });
+        for (let i = 0; i < (closed ? N : N - 1); i++) { const p = z0 + i * 2, q = z0 + ((i + 1) % N) * 2; g.quad(p, p + 1, q + 1, q); }
+      }
+    };
+    // a flat part facing ahead: polygon in front view, its sides run straight back
+    const block = (poly2, t, back, face, side, u = 0) => {
+      const p = poly2.map((q) => at(q, t)), z = p.map((x) => along(x, F, -back));
+      if (face !== null) g.flat(p, face, u);
+      p.forEach((x, i) => { const j = (i + 1) % p.length; g.flat([x, z[i], z[j], p[j]], side, u); });
+    };
+
+    // ---- Layout in front view: s runs from the inner tip to the outer end, t from the lower to the upper edge ----
+    const fb = bounds(frontEdge), FS = smoothStrip(frontEdge, model.rear ? (fb[3] - fb[1] > 1.2 * (fb[2] - fb[0]) ? [0, 1] : [1, 0]) : null), tall = (s) => { const [lo, hi] = FS.edges(s); return hi - lo; }, H0 = Math.max(...[.3, .4, .5, .6, .7, .8].map(tall)), look = STYLES[model.style] || STYLES.neon;
+    const tuckF = (q, min) => { let p = [q[0], q[1]]; for (let i = 0; i < 24; i++) { const d = frontRoom(p); if (d >= min) break; const h = .004, gx = frontRoom([p[0] + h, p[1]]) - frontRoom([p[0] - h, p[1]]), gy = frontRoom([p[0], p[1] + h]) - frontRoom([p[0], p[1] - h]), l = Math.hypot(gx, gy) || 1; p = [p[0] + gx / l * (min - d) * .8, p[1] + gy / l * (min - d) * .8]; } return p; };
+    const fromPhoto = (q) => designStrip.locate(q), behind = (q, gap) => at(q, hit(q) - gap / F[2]);
+
+    // light guides: each stands near the glass on a blade that runs back along the car
+    const tubes = look.lines.map((line) => {
+      const r = clamp(H0 * .034, .010, .030) * (line.w || 1) * model.tube / 100, pts = line.photo ? NEON.map((q) => [...fromPhoto(q), q[2]]) : line.pts;
+      let V, flat;
+      for (let more = 1; more < 4; more *= 1.25) { // on a hollow edge the line steps further inside
+        V = pts.map(([s, t, bend = 0], i) => [...tuckF(FS.place([s, t]), r + H0 * (line.photo && (i === 3 || i === 4) ? .17 : .085) * more), bend]); flat = filleted(V, H0 / .9);
+        if (Math.min(...flat.map(frontRoom)) > r * 1.15) break;
+      }
+      return { r, V, flat, path: flat.map((q) => behind(q, .022 + r)) };
+    });
+    for (const { r, path } of tubes) {
+      g.pipe(path, r, M.tube, false, 20);
+      sweep(path, [[-r * 1.5, -.10], [-r * 1.45, -r * .6], [-r * .95, -r * .45], [r * .95, -r * .45], [r * 1.45, -r * .6], [r * 1.5, -.10]], M.gloss, false);
+    }
+    const tubeGap = (q) => Math.min(9, ...tubes.map((t) => nearest(t.flat, q) - t.r * 1.5));
+
+    // lenses: the roomiest place near the spot the design gives them
+    const wants = look.eyes.map((e) => { const [s, t] = e.photo !== undefined ? fromPhoto(EYES[e.photo].c) : [e.s, e.t]; return { ...e, q: FS.place([s, t]), r: e.r * H0 }; }), eyes = [], box2 = bounds(frontEdge);
+    const EXT = { 0: 1.36, 6: 1.50, 4: 1.60 };
+    for (const w of wants) {
+      const ext = EXT[w.sides || 0]; let best = null;
+      for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) {
+        const q = [w.q[0] + i * .016 * H0 / .6, w.q[1] + j * .016 * H0 / .6], d = frontRoom(q);
+        if (d < .04) continue;
+        const R = Math.min(w.r, (d - .010) / ext, tubeGap(q) / (ext * .93), ...eyes.map((e) => (Math.hypot(q[0] - e.q[0], q[1] - e.q[1]) - e.r * e.ext) / ext));
+        if (R < .022) continue;
+        const score = R - (look.pull || .16) * Math.hypot(q[0] - w.q[0], q[1] - w.q[1]);
+        if (!best || score > best.score) best = { q, r: R, score };
+      }
+      if (best) eyes.push({ ...best, ext, sides: w.sides || 0, lid: model.rear ? 0 : w.lid, halo: (w.halo || .088) * (model.rear ? 1.15 : 1) });
+    }
+    if (look.even && eyes.length) { const r = Math.min(...eyes.map((e) => e.r)); eyes.forEach((e) => { e.r = r; }); } // a row of equal modules
+    const SLANT = .30, brow = [Math.cos(SLANT), Math.sin(SLANT)], browUp = [-brow[1], brow[0]], turnAxes = [A, B];
+    for (const e of eyes) {
+      e.r *= Math.min(model.eye, 115) / 100;
+      const R = e.r, n = e.sides, w = 2 * Math.PI / (n || 1), cap = n === 4 ? 1.17 : 1.10, off = n === 4 ? Math.PI / 4 : Math.PI / 6;
+      const fold = (a) => ((a + off) % w + w) % w - w / 2, grow = (a) => (n ? Math.min(cap, 1 / Math.cos(fold(a))) : 1), face = (a) => (n && 1 / Math.cos(fold(a)) < cap ? a - fold(a) : a);
+      e.outer = Array.from({ length: 48 }, (_, i) => { const a = i * Math.PI / 24, d = R * 1.36 * grow(a); return [e.q[0] + d * Math.cos(a), e.q[1] + d * Math.sin(a)]; });
+      e.t = under(e.outer, .030);
+      for (let i = 0; i < 12 && e.outer.some((q) => { const p = at(q, e.t); return p[2] > base(p[0], p[1]) - .006; }); i++) e.t -= .01; // strongly bent glass
+      const c = e.c = at(e.q, e.t), arc = (a, b, k, fn) => Array.from({ length: k + 1 }, (_, i) => fn(a + (b - a) * i / k));
+      const turned = (prof, m) => { // like a lathe, but the marked rings follow the shape of the module
+        for (let k = 0; k < prof.length - 1; k++) {
+          const a = prof[k], b = prof[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, z0 = g.v.length / 10, N = 72;
+          for (let i = 0; i <= N; i++) { const q = i / N * 2 * Math.PI, dir = along(A.map((x) => x * Math.cos(q)), B, Math.sin(q)), fa = face(q), side = along(A.map((x) => x * Math.cos(fa)), B, Math.sin(fa)), nor = unitVector(along(side.map((x) => x * (b[1] - a[1]) / l), F, -(b[0] - a[0]) / l)); for (const p of [a, b]) g.add(along(along(c, dir, p[0] * (p[2] ? grow(q) : 1)), F, p[1]), nor, i / N, -p[1], m); }
+          for (let i = 0; i < N; i++) { const p = z0 + i * 2; g.quad(p, p + 1, p + 3, p + 2); }
+        }
+      };
+      turned([[R * 1.34, -.50, 1], [R * 1.34, -.12, 1], [R * 1.27, -.09, 1], [R * 1.27, -.004, 1]], M.barrel);
+      turned(arc(0, Math.PI, 5, (a) => [R * (1.215 + .055 * Math.cos(a)), -.004 + R * .07 * Math.sin(a), 1]), M.chrome);
+      turned([[R * 1.16, -.004, 1], [R * 1.12, -R * .18, 1], [R * .86, -R * .18, 0]], M.gloss);
+      g.pipe(Array.from({ length: 96 }, (_, i) => { const a = i / 48 * Math.PI; return along(along(along(c, A, R * 1.01 * grow(a) * Math.cos(a)), B, R * 1.01 * grow(a) * Math.sin(a)), F, -R * .07); }), R * e.halo, M.eye, true, 12);
+      if (model.rear) g.lathe(c, F, arc(0, 1, 8, (q) => [R * .87 * (1 - q), -R * (.16 - .12 * Math.sin(q * Math.PI / 2))]), eyes.length < 2 ? M.both : e === eyes[eyes.length - 1] ? M.back : M.stop, 64, true, 1 / R, turnAxes);
+      else {
+      g.lathe(c, F, [[R * .88, -R * .16], [R * .85, -R * .12], [R * .81, -R * .16], [R * .77, -R * .40]], M.chrome, 64, false, 1, turnAxes);
+      g.lathe(c, F, arc(0, 1, 12, (q) => { const a = (1 - q) * 1.1; return [R * .78 * Math.sin(a) / Math.sin(1.1), -R * .40 + R * .52 * (Math.cos(a) - Math.cos(1.1))]; }), M.lens, 64, true, 1 / R, turnAxes);
+      }
+      if (e.lid) { // a slanted lid over the top of the ring: an angry look
+        const W = 1.40, half = Math.acos(e.lid / W), lid = arc(-half, half, 14, (a) => { const s = W * R * Math.sin(a), u = W * R * Math.cos(a); return [e.q[0] - brow[0] * s + browUp[0] * u, e.q[1] - brow[1] * s + browUp[1] * u]; }), t = e.t + R * .12;
+        block(lid, t, .08 + R * .12, M.lid, M.gloss);
+        g.pipe([lid[0], lid[lid.length - 1]].map((q) => at(q, t)), R * .022, M.chrome, false, 8);
+      }
+    }
+
+    // amber cells under the lower run of the neon, every one facing ahead
+    const taken = tubes.flatMap((t) => t.flat.map((q) => [q[0], q[1], t.r * 2.2]));
+    if (look.cells) {
+      const { V, r } = tubes[0], a0 = V[3], a1 = V[4], rowL = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), ex = [(a1[0] - a0[0]) / rowL, (a1[1] - a0[1]) / rowL], ey = [-ex[1], ex[0]], spotAt = (s, t) => [a0[0] + ex[0] * s + ey[0] * t, a0[1] + ex[1] * s + ey[1] * t], topT = -r * 1.8;
+      let h = H0 * .11; while (h > .012 && Math.min(...[0, .5, 1].map((k) => frontRoom(spotAt(rowL * k, topT - h)))) < .012) h -= .002;
+      const step = (rowL + r) / 8;
+      for (let i = 0; i < 8; i++) {
+        const x = step * i, q = [[x, topT - h], [x + step * .88, topT - h], [x + step * .88 + h * .35, topT], [x + h * .35, topT]].map(([s, t]) => spotAt(s, t)), t = under(q, .028), m = q.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), inner = q.map((p) => [p[0] * .72 + m[0] * .28, p[1] * .72 + m[1] * .28]), u = i / 8 + .01;
+        g.flat(inner.map((p) => at(p, t + .008)), M.amber, u);
+        for (let k = 0; k < 4; k++) { const n2 = (k + 1) % 4; g.flat([at(q[k], t), at(q[n2], t), at(inner[n2], t + .008), at(inner[k], t + .008)], M.amber, u); }
+        block(q, t, .05, null, M.amber, u);
+      }
+      for (let i = 0; i <= 8; i++) taken.push([...spotAt(rowL * i / 8, topT - h / 2), h * .6 + .008]);
+    }
+
+    const findRoom = (w, h, dir, gap, scales, weigh) => {
+      const up2 = [-dir[1], dir[0]]; let best = null;
+      for (const z of scales) for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) {
+        const q = [box2[0] + (box2[2] - box2[0]) * i / 40, box2[1] + (box2[3] - box2[1]) * j / 40];
+        if (frontRoom(q) < h * z) continue;
+        const corner = (a, b) => [q[0] + dir[0] * a * w * z + up2[0] * b * h * z, q[1] + dir[1] * a * w * z + up2[1] * b * h * z], near = (o) => { const x = o[0] - q[0], y = o[1] - q[1]; return Math.hypot(Math.max(0, Math.abs(x * dir[0] + y * dir[1]) - w * z), Math.max(0, Math.abs(x * up2[0] + y * up2[1]) - h * z)); };
+        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => corner(a, b));
+        if (Math.min(...pts.map(frontRoom)) < gap || taken.some((o) => near(o) < o[2]) || eyes.some((e) => near(e.q) < e.r * e.ext * .97)) continue;
+        const score = weigh(q, z); if (!best || score > best.score) best = { score, q, z, w: w * z, h: h * z, corner, pts };
+      }
+      return best;
+    };
+    // maker's plate: deep inside at the bottom, upright, looking ahead
+    const low = [0, 1].map((i) => frontEdge.filter((q) => q[1] < box2[1] + .12).reduce((a, q, _, l) => a + q[i] / l.length, 0));
+    const plate = findRoom(.11 * H0 / .6, .0266 * H0 / .6, [1, 0], .014, [1, .9, .8, .7, .62, .54, .46], (q, z) => z * 1.1 - (q[1] - box2[1]) * 2.4 - Math.abs(q[0] - low[0]) * .25);
+    if (plate) {
+      plate.t = under(plate.pts, .036); taken.push(...[-1, -.5, 0, .5, 1].map((a) => [...plate.corner(a, 0), plate.h * 1.8]));
+      const lean = plate.h * .62, top = plate.pts.map((q, i) => at(q, plate.t - (i > 1 ? lean : 0))), face = unitVector(along(F, B, lean / plate.h / 2)), ids = top.map((p, i) => g.add(p, face, i === 1 || i === 2 ? 1 : 0, i > 1 ? 1 : 0, M.badge)); g.quad(...ids);
+      top.forEach((p, i) => { const k = (i + 1) % 4; g.flat([p, along(p, F, -.09), along(top[k], F, -.09), top[k]], M.gloss); });
+    }
+    // housing: walls running straight back from the edge, slim fins that flow with the lamp, a dark back
+    const shelf = .07, deep = Math.max(.24, ...eyes.map((e) => Math.max(...e.outer.map(hit)) - e.t + .06)); // no fin may stand in front of a lens
+    sweep(rimPath.filter((_, i) => i % 2 === 0), [[0, 0], [0, -Math.max(1.3, deep + 1.1)]], M.tray, true);
+    const rows = 7, w0 = H0 * .010;
+    for (let j = 0; j < rows; j++) { const t = .06 + .88 * j / (rows - 1), path = Array.from({ length: 41 }, (_, i) => { const q = FS.place([.015 + .97 * i / 40, t]); return at(q, hit(q) - deep); }); sweep(path, [[-w0, -.22], [-w0, 0], [w0, 0], [w0, -.22]], M.fin, false); }
+    const z1 = g.v.length / 10, nx = 24, ny = 6;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const q = FS.place([i / nx, -.5 + 2 * j / ny]); g.add(at(q, hit(q) - deep - .22), F, 0, .9, M.fin); }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = z1 + j * (nx + 1) + i; g.quad(a, a + 1, a + nx + 2, a + nx + 1); }
+
+    const sheet = (mesh, nx, ny, height, m) => { // grid along the lamp with exact normals
+      const C = outline.map((q) => [q[0] * cs + q[1] * sn, q[1] * cs - q[0] * sn]), b = bounds(C), z0 = mesh.v.length / 10, D = [], h = .003;
+      for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+        const a = b[0] + (b[2] - b[0]) * i / nx, t = b[1] + (b[3] - b[1]) * j / ny, x = a * cs - t * sn, y = a * sn + t * cs, d = room([x, y]), z = height(x, y, d);
+        D.push(d);
+        const nrm = d < -.03 ? [0, 0, 1] : unitVector([(z - height(x + h, y, room([x + h, y]))) / h, (z - height(x, y + h, room([x, y + h]))) / h, 1]);
+        mesh.add([x, y, z], nrm, a, t, m, d);
+      }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; if (Math.max(D[a], D[a + 1], D[a + nx + 1], D[a + nx + 2]) > 0) mesh.quad(z0 + a, z0 + a + 1, z0 + a + nx + 2, z0 + a + nx + 1); }
+    };
+    rim.extrude(rimPath, [[-.020, -.012], [-.020, -.001], [-.014, .006], [-.004, .006], [.007, .000], [.010, -.03]], M.rubber, true);
+    sheet(glass, 100, 34, (x, y, d) => skin(x, y, d) + .004, 0);
+    const glowing = tubes.flatMap((t) => t.path), lights = Array.from({ length: 10 }, (_, i) => along(glowing[Math.round((i + .5) / 10 * (glowing.length - 1))], F, .03));
+    for (let k = 0; k < 4; k++) { const e = eyes[k % eyes.length]; lights.push(e ? along(along(e.c, A, (k < eyes.length ? -.6 : .6) * e.r), F, .04) : glowing[0]); }
+    const edge = outline.filter((_, i) => i % 4 === 0).map((q) => toCar(f, [q[0], q[1], edgeZ(q[0], q[1])]));
+    return { f, g, rim, glass, aim: F, cells: Boolean(look.cells), lights: lights.map((p) => toCar(f, p)), edge, eyes: eyes.map((e) => ({ c: toCar(f, e.c), r: e.r * f.k })), shelf, plate: plate && toCar(f, at(plate.q, plate.t)),
+      check: { tubes, eyes, frontRoom, plate, F, at, base, hit, ahead: axisOf(0), nearest, H0, want: look.eyes.length, clear: eyes.map((e) => e.t - Math.max(...e.outer.map(hit)) + deep) } };
+  }
+
+  // ---- Shaders ----
+const VS = `#version 300 es
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;layout(location=3) in vec2 mc;
+uniform mat4 uVP,uM;out vec3 vP,vN,vL;out vec2 vUv;flat out float vM;out float vC;
+void main(){vec4 c=uM*vec4(p,1);vL=p;vP=c.yzx;vN=(mat3(uM)*n).yzx;vUv=uv;vM=mc.x;vC=mc.y;gl_Position=uVP*c;}`; // scene axes: left, up, ahead
+const COMMON = `#version 300 es
+precision highp float;in vec3 vP,vN,vL;in vec2 vUv;flat in float vM;in float vC;out vec4 o;
+uniform vec3 uEye,uColor,uFlash;uniform float uDrl,uEyes,uAmber,uFill,uK,uDay,uFade,uBadge,uSide;uniform vec3 uAim,uTag;uniform float uTurn,uPure,uStop,uRev,uCover,uWet;uniform mat3 uWorld;uniform vec3 uSun;uniform vec2 uPos;uniform vec4 uL[14];
+float soft(float x,float c,float w){x=(x-c)/w;return exp(-x*x);}
+// reflections: a night street with soft lamps overhead, or a day sky; everything fades smoothly, nothing has hard edges
+vec3 street(vec3 r,float k){
+ vec3 c=mix(vec3(.006,.007,.009),vec3(.030,.036,.050),smoothstep(-.3,1.,r.y));
+ c+=vec3(.095,.085,.075)*soft(r.y,.04,.10+k*.4)*(1.-k*.6);
+ float w=.10+k*.5,e=1./(1.+k*7.);
+ c+=vec3(1.,.96,.90)*2.6*e*soft(r.y,.78,w)*soft(r.x,.28,w*2.2)+vec3(.75,.86,1.)*1.7*e*soft(r.y,.50,w*.7)*soft(r.x,-.52,w*2.4);
+ return c;}
+// what the glass really faces: street lamps stay where they are in the city, so their glints slide over a moving car
+vec3 env(vec3 c,float k){vec3 w=uWorld*c,r=w.yzx; // car axes to the world: east, north, up
+ float up=max(w.z,.03);vec2 hit=uPos+w.xy/up*6.5,cell=(fract(hit/24.+.5)-.5)*24.;float far=exp(-dot(w.xy,w.xy)/(up*up)*.10)*smoothstep(.04,.30,w.z),s=1.+k*16.;
+ vec3 lamps=mix(vec3(1.,.74,.46),vec3(.86,.93,1.),step(.5,fract(sin(dot(floor(hit/24.+.5),vec2(12.99,78.23)))*437.5)))*5.*far*exp(-dot(cell,cell)/(s*s*1.6))/(1.+k*9.);
+ vec3 walls=vec3(.115,.085,.070)*soft(r.y,.10,.22+k*.3)*(.55+.45*sin(atan(w.y,w.x)*5.+dot(uPos,vec2(.09,.07))));
+ vec3 night=mix(vec3(.010,.009,.009),vec3(.034,.036,.046),smoothstep(-.3,1.,w.z))+walls+lamps+street(c,k)*.45;
+ vec3 sky=mix(vec3(.09,.09,.085),mix(vec3(.55,.62,.70),vec3(.20,.34,.62),clamp(w.z,0.,1.)),smoothstep(-.10,.12+k*.3,w.z))+vec3(1.,.93,.80)*9.*pow(max(dot(w,uSun),0.),mix(900.,14.,sqrt(k)))/(1.+k*9.);
+ return mix(night,mix(sky*1.1,night,uCover*.85),uDay);}
+vec3 lit(vec3 n,vec3 v,vec3 alb,vec3 f0,float rough){ // light of the neon itself
+ vec3 c=vec3(0);float g=mix(180.,10.,rough);
+ for(int i=0;i<14;i++){vec3 d=(uL[i].xyz-vP)/uK,tint=i<10?uColor:uFlash;float q=dot(d,d)+.006;vec3 l=d/sqrt(q);float a=uL[i].w/q;
+  float nl=max(dot(n,l),0.);vec3 h=normalize(l+v);
+  c+=tint*a*nl*(alb+f0*pow(max(dot(n,h),0.),g)*(g+8.)*.04);}
+ return c;}
+`;
+const FS = COMMON + `uniform sampler2D uTex;
+// patterns fade out before they become smaller than a pixel, so they never sparkle
+float keep(float cells){return smoothstep(.55,.18,cells);}
+void main(){
+ if(vC<0.)discard;
+ int m=int(vM+.5);vec3 v=normalize(uEye-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;
+ vec3 alb=vec3(.010),f0=vec3(.045),add=vec3(0);float rough=.14,occ=1.;
+ vec3 col;
+ if(m==3||m==4){float f=max(dot(n,v),0.),on=m==3?uDrl*(uTurn>.5?smoothstep(uFill+.02,uFill-.02,vUv.x):1.):uEyes; // frosted light guide: pale core, coloured edge
+  vec3 hot=mix(m==3?uColor:uFlash,vec3(1),(m==3?.04+.50*f*f*f:.34)*(1.-.8*uPure));
+  col=hot*on*(m==3?.55+.85*f*f:1.45)+mix(vec3(.15,.16,.17),hot*.10+.006,uPure)*(1.-min(on,1.))*(.3+.7*f)+env(reflect(-v,n),.12)*(.04+.5*pow(max(1.-f,0.),4.));o=vec4(col,1);return;}
+ if(m==1){ // wall, woven shelf, bright step line, satin floor with fine grooves
+  float d=vC,px=fwidth(d),shelf=uShelf;
+  float onShelf=smoothstep(.030,.040,d)*(1.-smoothstep(shelf-.022,shelf-.018,d));
+  vec2 q=mat2(.8,.6,-.6,.8)*vL.xy*44.;float kw=keep(max(fwidth(q.x),fwidth(q.y)))*onShelf;vec2 c=floor(q),t=fract(q)-.5;float k=mod(c.x+c.y,2.);
+  n=normalize(n+vec3((k>.5?vec2(t.x,0):vec2(0,t.y))*.34*kw,0));alb=vec3(.0075)+.006*(k-.5)*kw;f0=vec3(.034)+.026*(k-.5)*kw;rough=mix(.20,.38,onShelf);
+  float fl=smoothstep(shelf+.040,shelf+.054,d),w=vUv.y*64.,kf=keep(fwidth(w))*fl;n=normalize(n+vec3(0,.30,0)*sin(w*6.2832)*kf);alb=mix(alb,vec3(.0045),fl);rough=mix(rough,.34,fl);
+  occ=mix(1.,.55,fl);
+  float lw=max(.0035,px*.9),line=smoothstep(lw,0.,abs(d-shelf+.012))*min(1.,.0035/lw+.25);alb=mix(alb,vec3(0),line);f0=mix(f0,vec3(.62,.65,.70),line);rough=mix(rough,.22,line);add=uColor*uDrl*.05*line;
+ } else if(m==13){ // walls: carbon lip, a thin lit line, then grooves that run ahead
+  float t=vUv.y,px=fwidth(t);vec2 q=mat2(.8,.6,-.6,.8)*vUv*44.;float lip=1.-smoothstep(uShelf-.006,uShelf,t),kw=keep(max(fwidth(q.x),fwidth(q.y)))*lip;vec2 c=floor(q),a=fract(q)-.5;float k=mod(c.x+c.y,2.);
+  n=normalize(n+(k>.5?vec3(0,0,a.x):vec3(a.y,0,0))*.34*kw);float w=vUv.x*22.,kf=keep(fwidth(w))*(1.-lip);n=normalize(n+cross(n,vec3(0,0,1))*sin(w*6.2832)*.16*kf);
+  alb=vec3(.005)+.005*(k-.5)*kw;f0=vec3(.030)+.022*(k-.5)*kw;rough=mix(.30,.38,lip);occ=mix(1.,.35,smoothstep(.05,.4,t));
+  float lw=max(.004,px*.9),line=smoothstep(lw,0.,abs(t-uShelf-.006))*min(1.,.004/lw+.25);f0=mix(f0,vec3(.62,.65,.70),line);add=uColor*uDrl*.06*line;}
+ else if(m==14){ // steps: satin faces looking ahead, each with a bright upper edge
+  float t=vUv.y;alb=vec3(.009);f0=vec3(.045);rough=.30;occ=.8;
+  if(t<0.){alb=vec3(.005);occ=.5;rough=.24;}
+  else{float px=fwidth(t),lw=max(.05,px),line=smoothstep(1.-lw*1.6,1.-lw*.6,t)*min(1.,.05/lw+.2);occ*=.45+.55*t;f0=mix(f0,vec3(.5,.53,.58),line);add=uColor*uDrl*.035*line;}}
+ else if(m==15){alb=vec3(.006);f0=vec3(.05);rough=.18;} // lids
+ else if(m==16){float f=max(dot(n,v),0.);vec2 u=fract(vUv*vec2(1.,3.));col=mix(uFlash,vec3(1),.35)*uEyes*(.30+.50*f*f)+vec3(.05,.055,.06)+env(reflect(-v,n),.12)*.35;o=vec4(col,1);return;} // light blades
+ else if(m>=18){ // rear discs: small LED cells behind red or clear plastic
+  float f=max(dot(n,v),0.);vec2 q=vUv*5.5,c=fract(q)-.5;float k=keep(max(fwidth(q.x),fwidth(q.y))),cell=mix(1.,.45+1.1*exp(-dot(c,c)*9.),k);vec3 red=vec3(1.,.012,.016);
+  float stop=m==19?0.:uStop,rev=m==18?0.:uRev;vec3 base=m==19?vec3(.10,.10,.11):vec3(.075,.004,.005);
+  col=base*(.6+.8*uDay)+(red*stop*1.5+vec3(1.,.97,.92)*rev*1.5)*cell*(.6+.5*f)+env(reflect(-v,n),.12)*(.05+.5*pow(max(1.-f,0.),4.));o=vec4(col,1);return;}
+ else if(m==17){float t=vUv.y,px=fwidth(t),line=smoothstep(.012+px,0.,t);alb=vec3(.006);f0=vec3(.04);rough=.26;occ=.75*exp(-t*5.);f0=mix(f0,vec3(.40,.43,.48),line*.8);add=uColor*uDrl*.045*line;} // fins
+ else if(m==0){alb=vec3(.007);rough=.15;}
+ else if(m==2){alb=vec3(.01);f0=vec3(.74,.77,.81);rough=.10;}
+ else if(m==9){float w=vUv.y*34.,k=keep(fwidth(w));n=normalize(n+vec3(0,0,.5)*sin(w*6.2832)*k);alb=vec3(.010);f0=vec3(.06);rough=.22;}
+ else if(m==10){alb=vec3(.006);f0=vec3(.032);rough=.42;}
+ else if(m==11){alb=vec3(.10,.11,.12);f0=vec3(.25);rough=.08;}
+ else if(m==7){float w=vL.x*24.,k=keep(fwidth(w));n=normalize(n+vec3(sin(w*6.2832)*.42*k,0,0));alb=vec3(.02);f0=vec3(.66,.69,.73);rough=.20;occ=.85;}
+ else if(m==12){ // glowing maker's plate
+  vec2 u=vUv;if(uSide<0.)u.x=1.-u.x;vec4 s=texture(uTex,u);vec2 e=min(vUv,1.-vUv)*vec2(4.17,1.);float b=min(e.x,e.y),bw=fwidth(b);
+  float frame=smoothstep(.10+bw,.10,b)*smoothstep(.02,.05,b);alb=vec3(.006);rough=.25;f0=mix(vec3(.04),vec3(.6,.63,.68),frame);
+  add=(mix(uTag,vec3(1),.45)*s.r*1.9+uTag*s.g*.42+uTag*frame*.10)*uBadge;}
+ else if(m==5){ // projector lens: blue-violet coating, the cut-off shutter and the reflector seen upside down behind the glass
+  float f=max(dot(n,v),0.),fr=.05+.95*pow(max(1.-f,0.),4.);vec3 r=refract(-v,n,.66);vec2 q=-vUv*1.25+vec2(r.x,r.y)*.55;float cut=q.y+.06,w=fwidth(cut)+.015,up=smoothstep(-w,w,cut),rr=dot(q,q);
+  vec3 deep=vec3(.006,.008,.013)+up*exp(-rr*2.2)*(vec3(.050,.062,.085)+vec3(.10,.15,.24)*soft(length(q),.52,.10))*(1.+uDay);
+  deep+=vec3(.05,.16,.62)*exp(-cut*cut/(w*w*2.5+.0006))*exp(-q.x*q.x*2.2)*.55;
+  vec3 coat=mix(vec3(.34,.22,.95),vec3(.18,.62,1.),smoothstep(.3,.95,f));
+  col=deep+env(reflect(-v,n),.06)*(fr*vec3(1.)+coat*.10)+uFlash*uEyes*(.16*pow(max(1.-f,0.),3.)+.012)+lit(n,v,vec3(.003),vec3(.05),.12);o=vec4(col,1);return;}
+ else if(m==6){float i=floor(vUv.x*8.),on=uAmber*step(i,uFill*8.-.001);float f=max(dot(n,v),0.);
+  vec2 q=vL.xy*46.,c=abs(fract(q)-.5);float k=keep(max(fwidth(q.x),fwidth(q.y))),cell=mix(1.,.72+1.1*(c.x+c.y)*.5,k);
+  col=vec3(1.,.23,.006)*(.028+on*(.75+1.6*pow(f,3.))*cell)+env(reflect(-v,n),.14)*vec3(1.,.55,.18)*.22+lit(n,v,vec3(.08,.025,.0),vec3(.04,.02,.01),.25);o=vec4(col,1);return;}
+ // a curved or patterned surface inside one pixel gets rougher instead of glittering
+ vec3 dn=fwidth(n);rough=min(1.,sqrt(rough*rough+min(.30,dot(dn,dn)*.6)));
+ vec3 r=reflect(-v,n);float nv=max(dot(n,v),0.);vec3 F=f0+(1.-f0)*pow(max(1.-nv,0.),5.)*(1.-rough);
+ float day=uDay*(1.-uCover*.85);vec3 amb=mix(vec3(1.25,1.08,.96),vec3(1.),uDay);
+ col=(alb+.010*(1.-.92*uDay))*(.40+.5*max(n.y,0.))*amb*(1.+day*9.)+alb*vec3(1.,.93,.8)*max(dot(uWorld*n,uSun),0.)*day*7.+min(env(r,rough)*F*occ+lit(n,v,alb,f0,rough),vec3(.9))+add;o=vec4(col,1);
+}`.replace('uniform sampler2D uTex;', 'uniform sampler2D uTex;uniform float uShelf;');
+const GLASS = COMMON + `void main(){if(vC<0.)discard;vec3 v=normalize(uEye-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;
+ float f=.04+.96*pow(1.-max(dot(n,v),0.),5.);float wet=0.;if(uWet>.02){ // drops
+  vec2 g=vL.xy*34.,id=floor(g),q=fract(g)-.5;float h=fract(sin(dot(id,vec2(27.17,61.43)))*4375.5),h2=fract(h*57.3);q+=vec2(h-.5,h2-.5)*.5;float rr=.10+.20*h2,d=length(q);
+  float kp=smoothstep(.55,.15,max(fwidth(g.x),fwidth(g.y)));wet=step(h,uWet*.75)*smoothstep(rr,rr*.7,d)*kp;n=normalize(n+vec3(q/rr,0.)*wet*.9);}
+ f=mix(f,.05+.95*pow(1.-max(dot(n,v),0.),3.),wet);vec3 c=env(reflect(-v,n),.05)*f*(1.25+wet*1.5)+uColor*uDrl*.0012;o=vec4(c,clamp(f*.6+.02,0.,.85));}`;
+const QUAD = `#version 300 es
+out vec2 t;void main(){t=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(t*2.-1.,0,1);}`;
+const SHADE = `#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(0);}`;
+const BLUR = `#version 300 es
+precision highp float;in vec2 t;out vec4 o;uniform sampler2D s;uniform vec2 d,uS;uniform float cut;
+void main(){vec3 c=vec3(0);float w=0.;vec2 top=uS-.5/vec2(textureSize(s,0));for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);vec3 x=min(texture(s,min(t*uS+d*float(i),top)).rgb,vec3(8));
+ if(cut>0.)x*=smoothstep(cut,cut*1.8,max(x.r,max(x.g,x.b)));c+=x*g;w+=g;}o=vec4(c/w,1);}`;
+const FINAL = `#version 300 es
+precision highp float;in vec2 t;out vec4 o;uniform sampler2D s,a,b;uniform vec2 uS,uSa,uSb;uniform float uFade;
+void main(){vec4 m=texture(s,t*uS);vec2 e=smoothstep(vec2(0),vec2(.06),t)*smoothstep(vec2(1),vec2(.94),t);
+ vec3 c=m.rgb+(texture(a,t*uSa).rgb*.22+texture(b,t*uSb).rgb*.24)*e.x*e.y;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
+ c=pow(clamp(c,0.,1.),vec3(1./2.2));o=vec4(c,max(m.a,max(c.r,max(c.g,c.b))))*uFade;}`;
+
+  // ---- WebGL ----
+  let gl = null, G = null, tile = null;
+  function initGL() {
+    gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    if (!gl) { say('the browser gave no WebGL 2, so the 3D lamps cannot be shown.', 0); return; }
+    const hdr = gl.getExtension('EXT_color_buffer_float');
+    gl.getExtension('OES_texture_float_linear');
+    const program = (vs, fs) => {
+      const p = gl.createProgram(), u = {};
+      for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+        const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getProgramInfoLog(p));
+      for (let i = 0; i < (gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0); i++) { const name = gl.getActiveUniform(p, i).name; u[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
+      return { p, u };
+    };
+    G = { hdr, solid: program(VS, FS), glass: program(VS, GLASS), shade: program(VS, SHADE), blur: program(QUAD, BLUR), final: program(QUAD, FINAL), none: gl.createVertexArray() };
+    G.badge = badgeTexture(); bodies = {};
+    tile = null;
+  }
+  // "Mach1": sharp letters in red, their soft halo in green
+  function badgeTexture() {
+    const layer = (blur) => {
+      const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = 1024; c.height = 256;
+      q.fillStyle = '#000'; q.fillRect(0, 0, 1024, 256); q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle';
+      if (blur) q.filter = `blur(${blur}px)`;
+      q.font = 'italic 900 168px "Arial Black", Arial, "DejaVu Sans", sans-serif';
+      const w = q.measureText('Mach1').width;
+      q.translate(512, 136); q.scale(Math.min(1.25, 800 / w), 1); q.fillText('Mach1', 0, 0);
+      return q.getImageData(0, 0, 1024, 256);
+    };
+    const a = layer(0), b = layer(16), t = gl.createTexture();
+    for (let i = 0; i < a.data.length; i += 4) a.data[i + 1] = b.data[i];
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    return t;
+  }
+  glCanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); G = null; });
+  glCanvas.addEventListener('webglcontextrestored', () => { initGL(); shownRear = null; rearDue = true; if (shown) show(shown.model); });
+
+  function upload(mesh) {
+    const a = gl.createVertexArray(), bufs = [gl.createBuffer(), gl.createBuffer()];
+    gl.bindVertexArray(a);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.v), gl.STATIC_DRAW);
+    [[3, 0], [3, 12], [2, 24], [2, 32]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs[1]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mesh.i), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { draw() { gl.bindVertexArray(a); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0); }, free() { gl.deleteVertexArray(a); bufs.forEach((b) => gl.deleteBuffer(b)); } };
+  }
+
+  // Rear lamps are the same construction mirrored along the car: their model lives in axes where x points backwards
+  function showRear() {
+    if (shownRear && G) for (const m of Object.values(shownRear.gpu)) m.free();
+    shownRear = null; rearDue = false;
+    const line = REAR[carId.split('.')[0]];
+    if (!line || !G || cfg.rear === false || cfg.auto === false) return;
+    const d = Array.isArray(shift) && shift.length === 3 && shift.every(Number.isFinite) ? shift : [0, 0, 0], style = styleNow();
+    const b = buildLamp({ ...DEFAULTS, v: 1, rear: true, style, pts: line.map((p) => [-(p[0] + d[0]), p[1], p[2] + d[2]]) }), gpu = {};
+    for (const name of ['g', 'rim', 'glass']) { b[name].n = b[name].i.length; gpu[name] = upload(b[name]); }
+    shownRear = { rear: true, shelf: b.shelf, aim: b.aim, style, cells: b.cells, plate: b.plate, f: b.f, lights: b.lights, edge: b.edge, eyes: b.eyes, gpu };
+  }
+  const put = (side, p) => { const q = toSide(side, p); return shown.rear ? [-q[0], q[1], q[2]] : q; };
+  function show(model) {
+    if (shown && G) for (const m of Object.values(shown.gpu)) m.free();
+    shown = null;
+    if (!model) return;
+    const b = buildLamp({ ...model, style: styleNow() }), gpu = {};
+    if (G) for (const name of ['g', 'rim', 'glass']) { b[name].n = b[name].i.length; gpu[name] = upload(b[name]); }
+    shown = { model, shelf: b.shelf, aim: b.aim, style: styleNow(), cells: b.cells, plate: b.plate, f: b.f, lights: b.lights, edge: b.edge, eyes: b.eyes, gpu };
+  }
+
+  // Off-screen buffers only as large as a lamp on screen, never the whole 5760 px stage
+  const QUALITY = { low: { cap: [900, 560], samples: 2 }, normal: { cap: [1400, 800], samples: 4 }, high: { cap: [2000, 1080], samples: 4 } };
+  const quality = () => QUALITY[cfg.quality] || QUALITY.normal;
+  function ensureTile(w, h) {
+    const CAP = quality().cap;
+    if (tile && tile.quality === quality() && tile.w >= w && tile.h >= h) return;
+    const W = Math.min(CAP[0], Math.max(tile ? tile.w : 0, Math.ceil(w / 256) * 256)), H = Math.min(CAP[1], Math.max(tile ? tile.h : 0, Math.ceil(h / 256) * 256));
+    if (tile) { for (const x of tile.all) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } gl.deleteFramebuffer(tile.ms); tile.rb.forEach((r) => gl.deleteRenderbuffer(r)); }
+    const all = [], color = G.hdr ? gl.RGBA16F : gl.RGBA8;
+    const target = (d) => {
+      const t = gl.createTexture(), f = gl.createFramebuffer(), x = { t, f, d, w: Math.ceil(W / d), h: Math.ceil(H / d) };
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, color, x.w, x.h, 0, gl.RGBA, G.hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      all.push(x); return x;
+    };
+    const ms = gl.createFramebuffer(), rb = [gl.createRenderbuffer(), gl.createRenderbuffer()], n = Math.min(quality().samples, gl.getParameter(gl.MAX_SAMPLES));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+    [[gl.COLOR_ATTACHMENT0, color], [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8]].forEach(([at, fmt], i) => {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, rb[i]);
+    });
+    tile = { quality: quality(), w: W, h: H, ms, rb, all, main: target(1), a: target(4), a2: target(4), b: target(12), b2: target(12) };
+  }
+
+  // The visible canvas covers only the lamps. With no lamp on screen it is hidden and costs nothing.
+  const spot = { on: false, x: 0, y: 0, q: 1 };
+  function hideGL() { if (spot.on) { spot.on = false; glCanvas.style.display = 'none'; } }
+  function placeGL(list) {
+    const x = Math.min(...list.map((r) => r.x0)), y = Math.min(...list.map((r) => r.y0)), w = Math.max(...list.map((r) => r.x1)) - x, h = Math.max(...list.map((r) => r.y1)) - y;
+    const cap = quality().cap, q = Math.min(1, ...list.map((r) => Math.min(cap[0] / (r.x1 - r.x0), cap[1] / (r.y1 - r.y0))), cap[0] * 1.6 / w, cap[1] * 1.4 / h), need = [Math.ceil(w * q), Math.ceil(h * q)];
+    const size = need.map((n, i) => { const now = i ? glCanvas.height : glCanvas.width; return now >= n && now <= n * 2 + 256 ? now : Math.ceil(n / 128) * 128; }); // resize rarely
+    if (glCanvas.width !== size[0]) glCanvas.width = size[0];
+    if (glCanvas.height !== size[1]) glCanvas.height = size[1];
+    glCanvas.style.transform = `translate(${x}px,${y}px) scale(${1 / q})`;
+    if (!spot.on) glCanvas.style.display = 'block';
+    Object.assign(spot, { on: true, x, y, q });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  // 0..1: the lamp disappears as its glass turns away from the camera
+  function facing(v, side) {
+    const d = sub(cameraInCar(v), put(side, shown.f.c)), k = clamp((dot(put(side, shown.f.n), d) / (Math.hypot(...d) || 1) - .04) / .14, 0, 1);
+    return k * k * (3 - 2 * k);
+  }
+
+  const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+
+  // Where a lamp is on screen, or null when it cannot be seen
+  function measure(v, project, side) {
+    const fade = facing(v, side);
+    if (fade < .01) return null;
+    const px = shown.edge.map((p) => project(put(side, p)));
+    if (px.some((p) => !p)) return null; // the camera is inside the lamp
+    const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]), long = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    if (long < 8) return null;
+    const glow = long / 950, pad = 6 + 130 * glow;
+    const [rx, ry, rw, rh] = v.rect || [0, 0, 1, 1]; // never over the black bars around the picture
+    const x0 = Math.max(Math.ceil(rx * stage.w - .01), Math.floor(Math.min(...xs) - pad)), x1 = Math.min(Math.floor((rx + rw) * stage.w + .01), Math.ceil(Math.max(...xs) + pad));
+    const y0 = Math.max(Math.ceil(ry * stage.h - .01), Math.floor(Math.min(...ys) - pad)), y1 = Math.min(Math.floor((ry + rh) * stage.h + .01), Math.ceil(Math.max(...ys) + pad));
+    return x1 - x0 < 2 || y1 - y0 < 2 ? null : { set: shown, side, fade, glow, x0, x1, y0, y1 };
+  }
+
+  function drawLamps(v, project, strobe, now) {
+    if (rearDue && !setup.open) { showRear(); }
+    const near = cameraInCar(v)[1] >= 0 ? 1 : -1, front = shown, list = [];
+    for (const set of [setup.open ? null : shownRear, front]) { if (set) { shown = set; for (const side of [-near, near]) { const r = measure(v, project, side); if (r) list.push(r); } } }
+    shown = front;
+    if (!list.length) { hideGL(); return; }
+    placeGL(list);
+    for (const r of list) { shown = r.set; try { drawLamp(v, r, strobe, now); } finally { shown = front; } }
+  }
+
+  // Cars that can stand between the camera and a lamp: the player's own body and the cars around, as plain shapes
+  function covers(v) {
+    const list = [], d = Array.isArray(shift) && shift.length === 3 && shift.every(Number.isFinite) ? shift : [0, 0, 0], own = carId.split('.')[0];
+    const body = (name, inset) => bodies[name + inset] || (bodies[name + inset] = upload(bodyMesh(BODY[name], inset)));
+    if (cfg.hide === false || setup.open) return list;
+    if (autoPlaced && BODY[own]) { // pushed a little away from the camera, so it never eats its own lamps
+      const c = cameraInCar(v), l = Math.hypot(...c) || 1; list.push({ mesh: body(own, .05), m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...[0, 1, 2].map((i) => d[i] - c[i] / l * .10), 1] });
+    }
+    for (const n of Array.isArray(car.nearby) ? car.nearby.slice(0, 6) : []) {
+      if (![n.x, n.y, n.z, n.yaw].every(Number.isFinite) || Math.hypot(n.x, n.y) < 1.2) continue;
+      const cs = Math.cos(n.yaw), sn = Math.sin(n.yaw);
+      list.push({ mesh: body('ANY', 0), m: [cs, sn, 0, 0, -sn, cs, 0, 0, 0, 0, 1, 0, n.x + cs * d[0] - sn * d[1], n.y + sn * d[0] + cs * d[1], n.z + d[2], 1] });
+    }
+    return list;
+  }
+
+  function drawLamp(v, { side, fade, glow, x0, x1, y0, y1 }, strobe, now) {
+    const name = side > 0 ? 'L' : 'R', w0 = x1 - x0, h0 = y1 - y0, q = spot.q, w = Math.max(1, Math.floor(w0 * q)), h = Math.max(1, Math.floor(h0 * q));
+    ensureTile(w, h);
+
+    const turning = turnActive(name, now), on = cfg.drl && drlOn, rear = Boolean(shown.rear), swap = turning && (cfg.turnDim !== false || !shown.cells);
+    let drl = swap ? (turnLit ? Math.max(1, cfg.glow) * 1.5 : 0) : on ? cfg.glow : 0, flash = rear ? 0 : strobe[name];
+    let eyes = flash ? 4 : swap ? (turnLit ? Math.max(1, cfg.glow) * 1.1 : 0) : on ? cfg.glow : 0, color = linear(swap ? '#ff8400' : cfg.color);
+    const amber = turning ? (turnLit ? 1.6 : 0) : on ? .55 : .12, fill = turning ? Math.min(1, .25 + (now - litStart) / 190) : 1;
+    const stop = rear && on && (car.brake > .05) ? 1 : 0, back = rear && on && car.gear === -1 ? 1 : 0;
+    if (rear) { // a steady red line, brighter when braking; the turn signal takes over the line, the rings keep showing the brakes
+      const tail = on ? (car.lights === 0 ? 0 : .55) : 0;
+      if (!swap) { drl = cfg.glow * (stop ? 2 : tail); color = linear('#ff0a14'); }
+      eyes = cfg.glow * (stop ? 2.6 : tail * .9);
+    }
+    const yzx = (p) => [p[1], p[2], p[0]], f = shown.f, k = f.k;
+    const L = shown.lights.flatMap((p, i) => [...yzx(put(side, p)), i < 10 ? drl * .0030 : eyes * .0014]);
+    const row = (a) => [...put(side, a).map((x) => x * k), 0], M4 = [...row(f.u), ...row(f.v), ...row(f.n), ...put(side, f.c), 1];
+    // game camera cropped to this lamp's rectangle, with our own depth range
+    const m = carMatrix(v), [rx, ry, rw, rh] = v.rect || [0, 0, 1, 1], near = .03, far = 200;
+    const ax = rw * stage.w / w0, bx = 2 * ((rx + rw / 2) * stage.w - x0) / w0 - 1, ay = rh * stage.h / h0, by = 1 - 2 * ((ry + rh / 2) * stage.h - y0) / h0;
+    const VP = [0, 1, 2, 3].flatMap((r) => { const a = m.slice(4 * r, 4 * r + 4); return [ax * a[0] + bx * a[3], ay * a[1] + by * a[3], a[3] * (far + near) / (far - near) - (r === 3 ? 2 * far * near / (far - near) : 0), a[3]]; });
+    const W = v.carWorld, world = [4, 8, 0].flatMap((i) => [W[i], W[i + 1], W[i + 2]]), low = v.cover || 0; // columns: left, up, ahead
+    const sun = v.daytime ? smooth(-.1, .25, v.sunElev || 0) : 0;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tile.ms); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h);
+    gl.colorMask(true, true, true, true); gl.depthMask(true); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+    const use = ({ p, u }) => {
+      gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uM, false, M4); gl.uniform3fv(u.uEye, yzx(cameraInCar(v)));
+      gl.uniform3fv(u.uColor, color); gl.uniform3fv(u.uFlash, rear ? linear('#ff0a14') : flash ? linear(cfg.strobeColor) : color); gl.uniform1f(u.uPure, rear || swap ? 1 : 0); gl.uniform1f(u.uStop, stop * cfg.glow * 1.6); gl.uniform1f(u.uRev, back * 1.5); gl.uniform4fv(u.uL, L);
+      for (const [n, x] of [['uDrl', drl], ['uEyes', eyes], ['uAmber', amber], ['uFill', fill], ['uK', k], ['uDay', sun], ['uShelf', shown.shelf], ['uSide', rear ? -side : side], ['uBadge', on && cfg.badge !== false ? cfg.glow : 0]]) gl.uniform1f(u[n], x);
+      gl.uniform3fv(u.uAim, shown.aim); gl.uniform3fv(u.uTag, linear(rear ? '#ff2a30' : cfg.color)); gl.uniform1f(u.uTurn, swap ? 1 : 0);
+      if (u.uWorld) gl.uniformMatrix3fv(u.uWorld, false, world); if (u.uPos) gl.uniform2f(u.uPos, W[12] % 2400, W[13] % 2400); if (u.uSun) gl.uniform3fv(u.uSun, sun && Array.isArray(v.sun) ? v.sun : [0, 0, -1]);
+      if (u.uCover) gl.uniform1f(u.uCover, clamp(low, 0, 1)); if (u.uWet) gl.uniform1f(u.uWet, clamp(Math.max(v.wet || 0, v.rain || 0), 0, 1) * (1 - clamp(low, 0, 1) * .6));
+      if (u.uTex) { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.badge); gl.uniform1i(u.uTex, 3); }
+    };
+    // cars in front of the lamp cut it off; then the glass marks the opening: the deep housing is visible only through it
+    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false);
+    const front = covers(v);
+    if (front.length) { gl.useProgram(G.shade.p); gl.uniformMatrix4fv(G.shade.u.uVP, false, VP); for (const c of front) { gl.uniformMatrix4fv(G.shade.u.uM, false, c.m); c.mesh.draw(); } }
+    gl.depthMask(false); gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    gl.stencilMask(1); gl.stencilFunc(gl.ALWAYS, 1, 255); use(G.glass); shown.gpu.glass.draw();
+    gl.stencilMask(2); gl.stencilFunc(gl.ALWAYS, 2, 255); use(G.solid); shown.gpu.rim.draw();
+    gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.stencilMask(255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.colorMask(true, true, true, true);
+    gl.stencilFunc(gl.EQUAL, 1, 1); shown.gpu.g.draw();
+    gl.stencilFunc(gl.EQUAL, 2, 2); shown.gpu.rim.draw(); gl.stencilFunc(gl.EQUAL, 1, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); use(G.glass); shown.gpu.glass.draw();
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.depthMask(true); gl.bindVertexArray(G.none);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, tile.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, tile.main.f);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
+    const part = (x) => [w / x.d / x.w, h / x.d / x.h], g = glow * q;
+    const blur = (from, to, dx, dy, cut) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, Math.ceil(w / to.d), Math.ceil(h / to.d)); gl.useProgram(G.blur.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.t); gl.uniform1i(G.blur.u.s, 0);
+      gl.uniform2fv(G.blur.u.uS, part(from)); gl.uniform2f(G.blur.u.d, dx * g * to.d / tile.w, dy * g * to.d / tile.h); gl.uniform1f(G.blur.u.cut, cut); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const { main, a, a2, b, b2 } = tile;
+    blur(main, a, 1, 0, .7); blur(a, a2, 0, 1, 0); blur(a2, b, 1, 0, 0); blur(b, b2, 0, 1, 0); blur(b2, b, 1.6, 0, 0); blur(b, b2, 0, 1.6, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(Math.round((x0 - spot.x) * q), glCanvas.height - Math.round((y0 - spot.y) * q) - h, w, h); gl.useProgram(G.final.p);
+    [['s', main, 'uS'], ['a', a2, 'uSa'], ['b', b2, 'uSb']].forEach(([n, x, u], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(G.final.u[n], i); gl.uniform2fv(G.final.u[u], part(x)); });
+    gl.uniform1f(G.final.u.uFade, fade); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
+  }
+
+  function editorLayer(on) {
+    if (cv.hidden === on) cv.hidden = !on;
+    if (!on) return;
+    if (!ctx) ctx = cv.getContext('2d');
+    if (cv.width !== stage.w || cv.height !== stage.h) { cv.width = stage.w; cv.height = stage.h; ctx.lineCap = ctx.lineJoin = 'round'; }
+    ctx.clearRect(0, 0, stage.w, stage.h);
+  }
+
+  const HIDDEN_CAMERAS = new Set(['cockpit', 'hood', 'bumper', 'other']);
+
+  // ---- Editor: the edge of one lamp is clicked from two camera angles, which gives exact 3D points ----
+  function invert(m) {
+    const a = [0, 1, 2, 3].map((r) => [...m.slice(4 * r, 4 * r + 4), ...[0, 1, 2, 3].map((c) => +(c === r))]);
+    for (let c = 0; c < 4; c++) {
+      let best = c;
+      for (let r = c + 1; r < 4; r++) if (Math.abs(a[r][c]) > Math.abs(a[best][c])) best = r;
+      [a[c], a[best]] = [a[best], a[c]];
+      const d = a[c][c];
+      if (!d) return null;
+      a[c] = a[c].map((x) => x / d);
+      for (let r = 0; r < 4; r++) if (r !== c) { const f = a[r][c]; a[r] = a[r].map((x, i) => x - f * a[c][i]); }
+    }
+    return a.flatMap((row) => row.slice(4));
+  }
+
+  // Screen click -> ray in car axes
+  function clickRay(x, y) {
+    const v = lastView, inv = v && invert(carMatrix(v));
+    if (!inv) return null;
+    const [rx, ry, rw, rh] = v.rect || [0, 0, 1, 1];
+    const nx = ((x / stage.w - rx) / rw) * 2 - 1, ny = 1 - ((y / stage.h - ry) / rh) * 2;
+    const at = (z) => {
+      const h = [0, 1, 2, 3].map((c) => nx * inv[c] + ny * inv[4 + c] + z * inv[8 + c] + inv[12 + c]);
+      return h.slice(0, 3).map((q) => q / h[3]);
+    };
+    const origin = cameraInCar(v);
+    const d = sub(at(0.5), origin);
+    const length = Math.hypot(...d);
+    return length > 0 && Number.isFinite(length) ? { o: origin, d: d.map((q) => q / length) } : null;
+  }
+
+  // Nearest points of two lines of sight: the place they meet, how far they miss, their angle
+  function meet(a, b) {
+    const w = sub(a.o, b.o), k = dot(a.d, b.d), den = 1 - k * k;
+    if (den < 1e-5) return null;
+    const ta = (k * dot(b.d, w) - dot(a.d, w)) / den, tb = (dot(b.d, w) - k * dot(a.d, w)) / den;
+    const pa = a.o.map((q, i) => q + a.d[i] * ta), pb = b.o.map((q, i) => q + b.d[i] * tb);
+    return {
+      onA: pa, p: pa.map((q, i) => (q + pb[i]) / 2), miss: Math.hypot(...sub(pa, pb)),
+      angle: Math.asin(Math.sqrt(den)) * 180 / Math.PI, ahead: ta > 0 && tb > 0,
+    };
+  }
+
+
+  // mode: 'menu' | 'mark' (contour, pass 0 and 1) | 'fit' (the 3D lamp is on the car and can be adjusted)
+  const setup = { open: false, mode: 'menu', side: 1, pass: 0, marks: [[], []], pts: [], aim: false, clean: false, drag: -1, note: '', draft: null, history: [] };
+  const MIN_TURN = 12, MIN_POINTS = 5, MAX_POINTS = 14;
+  const BUTTONS = ['tune', 'left', 'right', 'ready', 'undo', 'move', 'clean', 'again', 'done', 'close'], SLIDERS = { size: ' mm', lift: ' mm', tube: '%', eye: '%' };
+  const ui = Object.fromEntries(['area', 'panel', 'text', 'sliders', ...BUTTONS, ...Object.keys(SLIDERS), ...Object.keys(SLIDERS).map((k) => k + 'Text')].map((id) => [id, $(id)]));
+  let panelKey = '';
+
+  // How far the camera has moved round the lamp since the first pass
+  function turnedBy() {
+    const ray = setup.marks[0][0];
+    if (!ray || !lastView) return 0;
+    const guess = sub([1.7, .6 * setup.side, .1], ray.o), target = along(ray.o, ray.d, Math.max(.2, dot(guess, ray.d)));
+    const a = unitVector(sub(ray.o, target)), b = unitVector(sub(cameraInCar(lastView), target));
+    return Math.acos(clamp(dot(a, b), -1, 1)) * 180 / Math.PI;
+  }
+
+  function openSetup(open, mode = 'menu', note = '') {
+    const leaving = setup.mode === 'fit' && (!open || mode !== 'fit');
+    Object.assign(setup, { open, mode, note, pass: 0, marks: [[], []], pts: [], aim: false, clean: false, drag: -1, history: [] });
+    if (leaving) { setup.draft = null; show(saved); } // without "Install" nothing is kept
+    updatePanel(true);
+    if (!open) api.releaseFocus();
+  }
+  function startMarking(side) { openSetup(true, 'mark'); setup.side = side; updatePanel(true); }
+  function startFitting(model, note = '') {
+    setup.draft = copyOf(model); // the panel reads it as soon as it opens
+    openSetup(true, 'fit', note);
+    show(setup.draft);
+    updatePanel(true);
+  }
+
+  function markSecond(ray) {
+    const i = setup.pts.length, first = setup.marks[0][i], hit = meet(first, ray), otherSide = Math.sign(first.o[1]) !== Math.sign(ray.o[1]);
+    const p = hit && toSide(setup.side, hit.p);
+    if (otherSide && (!hit || hit.miss > .03 || Math.abs(hit.p[1]) < .25)) return 'This looks like the other lamp. Go back to the first one and mark it again, only from the side.';
+    if (!hit || !hit.ahead || hit.angle < 4 || hit.miss > .035 || Math.abs(p[0]) > 4 || Math.abs(p[1]) < .25 || Math.abs(p[1]) > 1.6) return `Point ${i + 1} does not match. It must lie on the green line.`;
+    setup.marks[1].push(ray); setup.pts.push(hit.p);
+    return '';
+  }
+
+  function finishMarks() {
+    const real = setup.pts.reduce((a, p) => a + p[1], 0) >= 0 ? 1 : -1; // the side that was really marked
+    const pts = setup.pts.map((p) => toSide(real, p).map((x) => Math.round(x * 1e5) / 1e5)), f = frameOf(pts);
+    const L = pts.map((p) => toLocal(f, p)), area = Math.abs(L.reduce((a, p, i) => { const q = L[(i + 1) % L.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    if (f.k * designStrip.l < .12 || f.k * designStrip.l > 1.6 || area < .12) { api.beep(300, 120, .12); openSetup(true, 'mark', 'The outline is too narrow or crooked. Trace the edge again, point by point.'); setup.side = real; return; }
+    setup.side = real;
+    api.beep(1100, 100, .12);
+    startFitting({ v: 1, pts, ...(saved ? { size: saved.size, lift: saved.lift, tube: saved.tube, eye: saved.eye } : DEFAULTS) }, 'The lamp is built, the other one is mirrored.');
+  }
+
+  function install() {
+    const ok = api.setKV(key(), JSON.stringify(setup.draft));
+    api.beep(ok ? 1100 : 300, 100, .12);
+    if (!ok) { setup.note = 'Could not save.'; return; }
+    saved = copyOf(setup.draft);
+    openSetup(false);
+    say('lamps installed.', 4);
+  }
+  const remember = () => { setup.history.push(copyOf(setup.draft)); if (setup.history.length > 50) setup.history.shift(); };
+
+  // Building a lamp takes a moment, so while something is dragged it is rebuilt at most ten times a second
+  let rebuildTimer = 0;
+  function rebuild() { if (!rebuildTimer) rebuildTimer = setTimeout(() => { rebuildTimer = 0; if (setup.draft) try { show(setup.draft); } catch (e) { broke(e); } }, 100); }
+
+  function updatePanel(force) {
+    const { open, mode, note, aim, clean, pass, marks, pts, draft } = setup, menu = mode === 'menu', mark = mode === 'mark', fit = mode === 'fit';
+    const turned = mark && pass && !aim ? Math.round(turnedBy()) : 0, ready = !mark || !pass || turned >= MIN_TURN, n = marks[0].length;
+    const state = [open, mode, note, aim, clean, pass, n, pts.length, turned, setup.side, setup.history.length, !!saved, carId, JSON.stringify(draft && { ...draft, pts: 0 })].join();
+    if (state === panelKey && !force) return;
+    panelKey = state;
+    const visible = { tune: menu && saved, left: menu, right: menu, ready: mark && !pass && n >= MIN_POINTS, undo: mark ? (pass ? pts.length : n) : fit && setup.history.length, move: mark || fit, clean: fit && aim, again: fit, done: fit, close: true };
+    for (const id in visible) ui[id].hidden = !visible[id];
+    ui.sliders.hidden = !fit; ui.panel.hidden = !open; ui.area.hidden = !open || menu || !aim;
+    ui.left.classList.toggle('main', !saved); ui.right.classList.toggle('main', !saved);
+    ui.move.textContent = aim ? 'Move camera' : fit ? 'Fix points' : 'Mark';
+    ui.move.disabled = !aim && !ready;
+    ui.clean.textContent = clean ? 'Show points' : 'Hide points';
+    ui.close.textContent = fit ? 'Cancel' : 'Close';
+    if (fit) for (const id in SLIDERS) { if (Number(ui[id].value) !== draft[id]) ui[id].value = draft[id]; ui[id + 'Text'].textContent = draft[id] + SLIDERS[id]; }
+    const lampName = setup.side > 0 ? 'Left lamp' : 'Right lamp';
+    let text;
+    if (menu) text = saved ? 'The lamps are already in place. You can adjust them or mark them again.' : 'Mark the edge of one lamp, the other one is mirrored. Left and right are as seen by the driver.';
+    else if (mark && !pass && !aim) text = `<b>${lampName}, view 1.</b> Fly up close so that the whole lamp is in the picture. Then press <b>Mark</b>.`;
+    else if (mark && !pass) text = `<b>Trace the edge of the lamp</b> in order, corner by corner: ${MIN_POINTS}–${MAX_POINTS} points. Marked: <b>${n}</b>.`;
+    else if (mark && !aim) text = `<b>View 2.</b> Fly around <b>the same</b> lamp a little to the side.<br>Turned: <b>${turned}°</b> ${ready ? '– enough, press Mark' : `of ${MIN_TURN}°`}`;
+    else if (mark) text = `<b>Point ${pts.length + 1} of ${n}.</b> Click the same corner of the lamp. It lies on the green line.`;
+    else if (aim) text = 'Drag the points to the edge of the lamp where the outline does not match.';
+    else text = 'Turn the camera and check the lamp from all sides. If the original lamp shows, increase <b>Size</b>.';
+    ui.text.innerHTML = (note ? `<b>${note}</b><br>` : '') + text;
+    api.refreshInteractive();
+  }
+
+  let areaLeft = -1e9, areaWidth = 0;
+  function layoutSetup(project) {
+    const { mode, aim, side, marks, pass, pts, clean, draft } = setup, mark = mode === 'mark', fit = mode === 'fit';
+    const near = fit ? (cameraInCar(lastView)[1] >= 0 ? 1 : -1) : side;
+    if (setup.drag < 0 && !(mark && aim && (pass ? pts : marks[0]).length)) {
+      const c = fit && shown && project(toSide(near, shown.f.c)), x = c && c[0] > 0 && c[0] < stage.w ? c[0] : stage.w / 2;
+      // the host allows clicks on 35% of the stage, panel included
+      const panel = ui.panel.offsetWidth * ui.panel.offsetHeight / (stage.w * stage.h), width = Math.round(stage.w * clamp(.335 - panel, .12, .3));
+      const left = Math.round(clamp(x - width / 2, 0, stage.w - width));
+      if (Math.abs(left - areaLeft) > 24 || width !== areaWidth) {
+        areaLeft = left; areaWidth = width;
+        ui.area.style.left = left + 'px'; ui.area.style.width = width + 'px';
+        ui.panel.style.left = (left >= 324 ? left - 316 : Math.min(stage.w - 308, left + width + 16)) + 'px';
+      }
+    }
+    const dotAt = (x, y, label, color) => {
+      ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.stroke();
+      if (label) { ctx.font = 'bold 15px sans-serif'; ctx.fillText(label, x + 8, y - 8); }
+    };
+    const line = (list, color, closed) => {
+      if (list.length < 2) return;
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); list.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); if (closed) ctx.closePath(); ctx.stroke();
+    };
+    if (mark && aim && !pass) {
+      const list = marks[0].map((r) => [r.x, r.y]);
+      line(list, 'rgba(200,240,136,.8)'); list.forEach((p, i) => dotAt(p[0], p[1], i + 1, '#c8f088'));
+    } else if (mark && pass) {
+      const list = pts.map(project).filter(Boolean);
+      line(list, 'rgba(255,179,71,.9)'); list.forEach((p, i) => dotAt(p[0], p[1], i + 1, '#ffb347'));
+      const first = aim && marks[0][pts.length];
+      if (first) line(Array.from({ length: 40 }, (_, i) => project(along(first.o, first.d, .1 * 1.12 ** i))).filter(Boolean), 'rgba(200,240,136,.8)');
+    } else if (fit && aim && !clean) {
+      const list = draft.pts.map((p) => project(toSide(near, p)));
+      if (list.every(Boolean)) { line(list, 'rgba(200,240,136,.6)', true); list.forEach((p, i) => dotAt(p[0], p[1], i === setup.drag ? '●' : '', '#c8f088')); }
+    }
+  }
+
+  ui.area.addEventListener('pointerdown', (e) => {
+    if (e.button || !lastView) return;
+    const ray = clickRay(e.clientX, e.clientY);
+    if (!ray) return;
+    ray.x = e.clientX; ray.y = e.clientY;
+    setup.note = '';
+    if (setup.mode === 'mark' && !setup.pass) {
+      const list = setup.marks[0], a = list[0];
+      if (list.length >= MIN_POINTS && Math.hypot(a.x - ray.x, a.y - ray.y) < 14) secondPass(); // a click on the first point closes the contour
+      else if (list.length < MAX_POINTS) { list.push(ray); api.beep(760, 40, .1); }
+    } else if (setup.mode === 'mark') {
+      setup.note = markSecond(ray);
+      api.beep(setup.note ? 300 : 760, setup.note ? 120 : 40, .1);
+      if (setup.pts.length === setup.marks[0].length) finishMarks();
+    } else if (setup.mode === 'fit') {
+      const side = cameraInCar(lastView)[1] >= 0 ? 1 : -1, project = makeProjector(lastView);
+      let best = 22;
+      setup.draft.pts.forEach((p, i) => { const q = project(toSide(side, p)), d = q ? Math.hypot(q[0] - ray.x, q[1] - ray.y) : 1e9; if (d < best) { best = d; setup.drag = i; } });
+      if (setup.drag >= 0) { remember(); setup.dragSide = side; try { ui.area.setPointerCapture(e.pointerId); } catch { /* the pointer is already up */ } }
+    }
+    updatePanel();
+  });
+  ui.area.addEventListener('pointermove', (e) => {
+    if (setup.drag < 0 || !setup.draft || !lastView) return;
+    // the point slides in the plane that faces the camera, so from another side it can be moved in depth
+    const ray = clickRay(e.clientX, e.clientY), old = toSide(setup.dragSide, setup.draft.pts[setup.drag]), look = ray && unitVector(sub(old, ray.o));
+    if (!ray || dot(ray.d, look) < .2) return;
+    setup.draft.pts[setup.drag] = toSide(setup.dragSide, along(ray.o, ray.d, dot(sub(old, ray.o), look) / dot(ray.d, look))).map((x) => Math.round(x * 1e5) / 1e5);
+    rebuild();
+  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) ui.area.addEventListener(name, () => { setup.drag = -1; });
+
+  let sliding = '';
+  for (const id in SLIDERS) {
+    ui[id].addEventListener('input', () => { if (!setup.draft) return; if (sliding !== id) { remember(); sliding = id; } setup.draft[id] = Number(ui[id].value); setup.note = ''; rebuild(); updatePanel(); });
+    ui[id].addEventListener('change', () => { sliding = ''; });
+  }
+  function secondPass() { Object.assign(setup, { pass: 1, aim: false, note: '' }); api.beep(900, 60, .1); api.releaseFocus(); }
+  function toggleCamera() { Object.assign(setup, { aim: !setup.aim, drag: -1, note: '' }); if (!setup.aim) api.releaseFocus(); }
+  const onClick = (id, fn) => ui[id].addEventListener('click', () => { try { fn(); updatePanel(); } catch (e) { broke(e); throw e; } });
+  onClick('tune', () => startFitting(saved));
+  onClick('left', () => startMarking(1));
+  onClick('right', () => startMarking(-1));
+  onClick('ready', secondPass);
+  onClick('again', () => startMarking(setup.side));
+  onClick('move', toggleCamera);
+  onClick('clean', () => { setup.clean = !setup.clean; });
+  onClick('done', install);
+  onClick('close', () => openSetup(false));
+  onClick('undo', () => {
+    setup.note = '';
+    if (setup.mode === 'mark') { if (setup.pass) { setup.pts.pop(); setup.marks[1].pop(); } else setup.marks[0].pop(); return; }
+    const last = setup.history.pop();
+    if (last) { setup.draft = last; show(last); }
+  });
+
+  // ---- Game events ----
+  // The map, results and shops cover the world; the pause menu keeps the lamps, so settings can be seen at work
+  const filming = (st) => Boolean(st && (st.photo || st.drone || st.skate || st.replay));
+  const covered = (st) => !filming(st) && (Boolean(st && st.menu && !st.paused) || /map/i.test(car && car.screen || ''));
+  listen('view', (v) => {
+    if (car && !setup.open && (!filming(v.state) && (covered(v.state) || covered(car.state)))) { hideGL(); editorLayer(false); sendHeadlights(NONE); return; }
+    if (remote || !car || !car.car || !v.state.world || !v.carWorld || !v.carWorld.some(Boolean)) { hideGL(); editorLayer(false); return; }
+    if (stage.w !== innerWidth || stage.h !== innerHeight) { stage.w = innerWidth; stage.h = innerHeight; }
+    lastView = v;
+    viewAt = performance.now();
+    const now = viewAt, strobe = car.state.menu ? NONE : strobeState(now);
+    sendHeadlights(strobe);
+    const drawing = (shown || (!setup.open && (shownRear || rearDue))) && G && (setup.mode === 'fit' || (cfg.drl && drlOn && !(setup.open && setup.mode === 'mark')));
+    if (!setup.open && (!drawing || HIDDEN_CAMERAS.has(v.camera) && !(v.camera === 'other' && v.state.replay))) { hideGL(); editorLayer(false); return; }
+    const project = makeProjector(v);
+    // switched off, the game's own lamps are visible again; while marking they must be visible too
+    if (drawing) drawLamps(v, project, strobe, now); else hideGL();
+    editorLayer(setup.open && setup.mode !== 'menu' && !(setup.mode === 'fit' && (!setup.aim || setup.clean)));
+    if (setup.open) { updatePanel(); layoutSetup(project); }
+  });
+
+  listen('car', (c) => {
+    car = c;
+    const id = `${c.carModel}.${c.carKey || 0}`;
+    if (c.carModel && id !== carId) { carId = id; loadCar(); if (setup.open) openSetup(true); }
+    if (!c.car || !c.state.world) { hideGL(); editorLayer(false); sendHeadlights(NONE); }
+  });
+  api.on('layout', (l) => { remote = Boolean(l && l.remote); });
+  listen('settings', (next) => {
+    const old = cfg; cfg = { ...next };
+    if (!carId || (old.style === cfg.style && old.auto === cfg.auto && old.rear === cfg.rear)) return;
+    if (old.style !== cfg.style) api.setKV(styleKey(), null); // the choice in the settings wins
+    if (setup.open) openSetup(false);
+    loadCar();
+  });
+
+  // Why the editor cannot open right now, or '' when it can
+  function obstacle() {
+    if (!car) return 'the game has not sent any car data yet. Drive into the city and press again.';
+    if (remote) return 'the editor works only in the game window itself.';
+    if (!G) return 'the browser gave no WebGL 2, so the 3D lamps cannot be shown.';
+    if (!carId || !car.car || !car.state.world) return 'there is no car in the world right now. Leave the garage or the menu and go to the city.';
+    if (performance.now() - viewAt > 1500) return 'the game is not sending the camera. Close the menu, open Photo mode and press again.';
+    return '';
+  }
+  function tryOpen() {
+    const why = obstacle();
+    if (why) { say(why, 12); api.beep(300, 120, .12); return; }
+    statusBox.hidden = true;
+    openSetup(true);
+  }
+  listen('action', (name) => {
+    if (name === 'place') tryOpen();
+    else if (name === 'forget' && carId) { openSetup(false); api.setKV(key(), null); loadCar(); api.beep(500, 80, .12); }
+  });
+  listen('hotkey', (id) => {
+    if (id === 'place') { if (setup.open) openSetup(false); else tryOpen(); return; }
+    if (id === 'style') {
+      if (!carId || setup.open) return;
+      const all = Object.keys(STYLES), next = all[(all.indexOf(styleNow()) + 1) % all.length];
+      api.setKV(styleKey(), next); show(saved); rearDue = true; say(`design: ${STYLE_NAMES[next]}.`, 4); api.beep(660 + 90 * all.indexOf(next), 60, .12); return;
+    }
+    if (id === 'camera') { if (setup.open && setup.mode !== 'menu' && !ui.move.disabled) { toggleCamera(); updatePanel(); } return; }
+    const on = id === 'drl' ? (drlOn = !drlOn) : (strobeOn = !strobeOn);
+    api.beep(on ? 880 : 440, 60, .12);
+  });
+
+  try {
+    initGL();
+    if (G) say((saved ? 'running. ' : 'running. Cars it knows get their lamps by themselves. For others, open Photo mode in the city and press ') + (saved ? '' : ((api.hotkeys && api.hotkeys.place) || 'Alt+P') + '.'), 15);
+  } catch (e) { broke(e); }
+  /*@TEST*/
+})();
+</script>
+</body>
+</html>

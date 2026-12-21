@@ -1,31 +1,79 @@
 # Neon Optics
 
-Custom 3D neon headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget.
+Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car.
 
-![Six headlight designs](preview.png)
+![Headlights and tail lights on different cars](preview.png)
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
 ## Install
-1. Download `neon-optics.html` (if it opens as a page, press Ctrl+S to save it).
-2. In game press **F9 → Settings → Widgets → Add widget**.
-3. Pick the file.
+1. Download `neon-optics.html`. If it opens as a page, press Ctrl+S to save it.
+2. In the game press **F9 → Settings → Widgets → Add widget**.
+3. Pick the file. Known cars get their lamps by themselves.
 
-## Features
-- 6 designs: Neon S, Blade, Angel Eyes, Matrix, Bolt, Hex
-- White neon running lights, amber turn signals, optional strobes
-- Matching tail lights with brake and reverse
-- Reflections and rain drops on the glass
+**Updating?** Add the new file the same way, in place of the old one. If you still see your old design, press Alt+L and pick a new pack.
 
-## Hotkeys
+## How to use
+
+### Choose a pack: Alt+L
+![Pack menu](menu.png)
+
+1. Drive in the city and press **Alt+L**. The packs are shown live on your car.
+2. Pick a section: **Aggressive** (new) or **Neon tubes** (the earlier designs).
+3. Choose what to change: **Front + rear**, **Front** or **Rear**. The two ends can wear different packs.
+4. Want neon letters in the grille? Type up to 14 characters in **Grille text**.
+5. Press **Install** to keep it or **Cancel** to go back. The choice is saved for this car.
+
+### Fit the lamps: Alt+P
+1. Open Photo mode in the city, press **Alt+P**, then **Adjust lamps**.
+2. The **Now: …** button switches between **Front lamps**, **Rear lamps** and **Grille text**.
+3. Move the sliders: size, up / down, forward / back, outward / inward.
+4. Press **Install**. **Default** brings back the original place.
+
+### Light: Alt+G
+**Alt+G** switches between headlights and **running lights only**. In that mode the game's own headlights are off, so the road is dark too.
+
+### Hotkeys
 | Key | Action |
 |---|---|
-| Alt+L | Next design |
+| Alt+L | Pack menu |
+| Alt+P | Fit lamps and grille text |
+| Alt+G | Running lights only / headlights |
 | Alt+H | Lamps on / off |
-| Alt+J | Strobes |
-| Alt+P | Place the lamps by hand |
+| Alt+J | Strobes on / off |
+
+### Settings worth trying
+Open the widget's settings in the game.
+
+| Setting | What it does |
+|---|---|
+| Neon color, Accent colour | Colours of the light guides and of the thin details |
+| Glow strength, Halo around the light | How bright the lamps are and how far they shine |
+| Colour flow | Rainbow running through the lamp, slow colour change, or two colours |
+| Beam brightness | The game's own headlights. Lower it if their glow shows around the lamps |
+| Lamp quality | Choose Low if the game slows down |
+| Motion sync | If the lamps trail behind the car or run ahead of it |
+
+## The packs
+**Aggressive:** Signature (its own mix for every car), X-Ray, Claw, Trident, Bracket, Hexa, Apex, Slash.
+
+**Neon tubes:** Dual Projector, Tri Projector, Double L, Neon S, Blade, Angel Eyes, Matrix, Bolt, Hex.
+
+In the aggressive packs:
+- every lamp is drawn for the shape of that car: slanted lids over the lenses, carbon, black chrome, deep reflectors
+- the light spreads inside the lamp and reflects in its parts
+- the tail lights have endless infinity rings. Cars with round original lamps keep the same number of circles
+- the running light turns into a sequential amber turn signal, and the rear rings blink too
+
+Also: matrix high beam that dims the lamp pointing at a car ahead, cornering light, start-up light show, rain drops on the glass.
 
 ## Good to know
-- Headlights fit 23 cars automatically. On the 240SX, RX-7, Corolla, Hummer, 3000GT and Sentra you place them by hand with Alt+P.
+- Front lamps are placed automatically on 24 cars, rear lamps on 24 cars.
+- **Place by hand with Alt+P:** headlights on the 240SX, RX-7, Corolla, Hummer and Sentra. The new packs are not made for them, so they show Neon S or another older design.
+- **No rear lamps yet:** Corolla, Eclipse, Hummer, Mustang GT and RX-7.
+- The pictures here are renders of the widget on a car body, not screenshots from the game.
 - Only you see the lamps on your car. Players who install the widget see them on their own cars.
+- Buildings do not hide the lamps: the game does not tell widgets where they are.
 - Fan-made widget. It does not change any game files and is not affiliated with nfsu2.xyz or Electronic Arts.
+
+What changed in each version: [Releases](https://github.com/Dengazzz/neon-optics/releases).

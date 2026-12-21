@@ -27,7 +27,7 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 ### Fit the lamps: Alt+P
 1. Open Photo mode in the city, press **Alt+P**, then **Adjust lamps**.
 2. The **Now: …** button switches between **Front lamps**, **Rear lamps** and **Grille text**.
-3. Move the sliders: size, up / down, forward / back, outward / inward.
+3. Move the sliders: size, up / down, forward / back, outward / inward. **Neon size** and **Lens and ring size** make the light tubes and the lenses bigger or smaller, separately for front and rear.
 4. Press **Install**. **Default** brings back the original place.
 
 ### Light: Alt+G
@@ -60,9 +60,11 @@ Open the widget's settings in the game.
 **Neon tubes:** Dual Projector, Tri Projector, Double L, Neon S, Blade, Angel Eyes, Matrix, Bolt, Hex.
 
 In the aggressive packs:
-- every lamp is drawn for the shape of that car: slanted lids over the lenses, carbon, black chrome, deep reflectors
+- every lamp is drawn for the shape of that car: three stepped layers with real depth, slanted lids over the lenses, carbon, black chrome
+- the neon is smooth and round, with a bright core
 - the light spreads inside the lamp and reflects in its parts
 - the tail lights have endless infinity rings. Cars with round original lamps keep the same number of circles
+- the Skyline keeps its stock rear body: only the rings change
 - the running light turns into a sequential amber turn signal, and the rear rings blink too
 
 Also: matrix high beam that dims the lamp pointing at a car ahead, cornering light, start-up light show, rain drops on the glass.

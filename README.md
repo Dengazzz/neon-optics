@@ -70,9 +70,10 @@ In the aggressive packs:
 Also: matrix high beam that dims the lamp pointing at a car ahead, cornering light, start-up light show, rain drops on the glass.
 
 ## Good to know
-- Front lamps are placed automatically on 24 cars, rear lamps on 24 cars.
-- **Place by hand with Alt+P:** headlights on the 240SX, RX-7, Corolla, Hummer and Sentra. The new packs are not made for them, so they show Neon S or another older design.
-- **No rear lamps yet:** Corolla, Eclipse, Hummer, Mustang GT and RX-7.
+- Front lamps are placed automatically on 25 cars, rear lamps on 25 cars.
+- **Place by hand with Alt+P:** headlights on the 240SX, Corolla, Hummer and Sentra. The new packs are not made for them, so they show Neon S or another older design.
+- **No rear lamps yet:** Corolla, Eclipse, Hummer and Mustang GT.
+- **RX-7:** the front lamps are made for the custom headlights that sit flush in the hood (any of them), not for the stock pop-ups, which stick out through the lamp.
 - The pictures here are renders of the widget on a car body, not screenshots from the game.
 - Only you see the lamps on your car. Players who install the widget see them on their own cars.
 - Buildings do not hide the lamps: the game does not tell widgets where they are.

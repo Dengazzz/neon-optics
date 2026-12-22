@@ -76,6 +76,7 @@ Also: matrix high beam that dims the lamp pointing at a car ahead, cornering lig
 - The pictures here are renders of the widget on a car body, not screenshots from the game.
 - Only you see the lamps on your car. Players who install the widget see them on their own cars.
 - Buildings do not hide the lamps: the game does not tell widgets where they are.
+- **First start can take a few seconds** while the lamps are prepared for your graphics card; the site shows "preparing the lamps". If it still says "Not responding", press **Restart**, and if that does not help, send the text from **Log → Copy log** in a GitHub issue.
 - Fan-made widget. It does not change any game files and is not affiliated with nfsu2.xyz or Electronic Arts.
 
 What changed in each version: [Releases](https://github.com/Dengazzz/neon-optics/releases).

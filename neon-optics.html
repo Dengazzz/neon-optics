@@ -8,7 +8,7 @@
   "manifestVersion": 1,
   "id": "local.neon-optics",
   "name": "Neon Optics",
-  "version": "16.2.0",
+  "version": "16.2.1",
   "description": "Aggressive 3D headlights and tail lights: 17 packs, shaped for every car, with a pack menu, rainbow flow and infinity rings.",
   "games": [
     "ug2"
@@ -636,7 +636,7 @@
   const statusBox = $('status');
   let statusTimer = 0;
   function say(text, seconds = 8) {
-    statusBox.textContent = 'Neon Optics 16.2: ' + text;
+    statusBox.textContent = 'Neon Optics 16.2.1: ' + text;
     statusBox.hidden = false;
     clearTimeout(statusTimer);
     if (seconds) statusTimer = setTimeout(() => { statusBox.hidden = true; }, seconds * 1000);
@@ -1777,27 +1777,61 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
 
   // ---- WebGL ----
   let gl = null, G = null, tile = null;
+  // The site restarts a widget that stays silent for 6 s. Compiling the big lamp shader can take that long on
+  // some Windows drivers, so it compiles in the background and the lamps appear once it is done.
+  let glWait = null, busyTimer = 0, startRear = false;
+  const busy = (on) => { try { if (api.setBusy) api.setBusy(on, on ? 'Neon Optics: preparing the lamps' : undefined); } catch { /* old site */ } clearTimeout(busyTimer); if (on) busyTimer = setTimeout(() => busy(false), 25000); };
   function initGL() {
+    G = null; glWait = null;
     gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-    if (!gl) { say('the browser gave no WebGL 2, so the 3D lamps cannot be shown.', 0); return; }
+    if (!gl) { busy(false); say('the browser gave no WebGL 2, so the 3D lamps cannot be shown.', 0); return; }
     const hdr = gl.getExtension('EXT_color_buffer_float');
     gl.getExtension('OES_texture_float_linear');
-    const program = (vs, fs) => {
-      const p = gl.createProgram(), u = {};
-      for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-        const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(s));
-        gl.attachShader(p, s);
-      }
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    const start = (vs, fs) => {
+      const p = gl.createProgram(), sh = [];
+      for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); sh.push(s); }
       gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getProgramInfoLog(p));
+      return { p, sh };
+    };
+    const check = ({ p, sh }) => {
+      const u = {};
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+        for (const s of sh) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s));
+        throw new Error('shader: ' + gl.getProgramInfoLog(p));
+      }
       for (let i = 0; i < (gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0); i++) { const name = gl.getActiveUniform(p, i).name; u[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    G = { hdr, solid: program(VS, FS), glass: program(VS, GLASS), back: program(VS, BACK), shade: program(VS, SHADE), blur: program(QUAD, BLUR), final: program(QUAD, FINAL), none: gl.createVertexArray() };
-    G.badge = badgeTexture(); bodies = {};
-    tile = null;
+    const list = Object.entries({ solid: [VS, FS], glass: [VS, GLASS], back: [VS, BACK], shade: [VS, SHADE], blur: [QUAD, BLUR], final: [QUAD, FINAL] }).map(([k, [v, f]]) => [k, start(v, f)]);
+    const ctx = gl, wait = { timer: 0 };
+    const finish = (now) => {
+      if (glWait !== wait) return; glWait = null; clearTimeout(wait.timer);
+      if (ctx.isContextLost()) return;
+      let g = null;
+      try {
+        g = { hdr, none: gl.createVertexArray() };
+        for (const [k, x] of list) g[k] = check(x);
+        g.badge = badgeTexture();
+      } catch (e) { busy(false); broke(e); return; }
+      const go = () => { // the lamps of the car in a task of their own
+        if (ctx.isContextLost()) { busy(false); return; }
+        try {
+          G = g; bodies = {}; tile = null; shownRear = null; rearDue = true;
+          if (shown) show(shown.model); else if (carId) loadCar();
+          say((saved ? 'running. ' : 'running. Cars it knows get their lamps by themselves. For others, open Photo mode in the city and press ') + (saved ? '' : ((api.hotkeys && api.hotkeys.place) || 'Alt+P') + '.'), 15);
+          if (rearDue && carId) { startRear = true; clearTimeout(busyTimer); busyTimer = setTimeout(() => { startRear = false; busy(false); }, 10000); return; }
+        } catch (e) { broke(e); }
+        busy(false);
+      };
+      if (now) go(); else setTimeout(go, 0);
+    };
+    const poll = () => { if (glWait !== wait) return; if (!par || ctx.isContextLost() || list.every(([, x]) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) finish(); else wait.timer = setTimeout(poll, 40); };
+    glWait = wait; wait.finish = finish;
+    // without the extension the first status question waits for the driver: ask it in a task of its own
+    wait.timer = setTimeout(poll, par ? 40 : 0);
   }
+  const glNow = () => { if (glWait) glWait.finish(true); }; // tests: finish at once
   // "Mach1": sharp letters in red, their soft halo in green
   function badgeTexture() {
     const layer = (blur) => {
@@ -1819,7 +1853,7 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
     return t;
   }
   glCanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); G = null; });
-  glCanvas.addEventListener('webglcontextrestored', () => { initGL(); shownRear = null; rearDue = true; if (shown) show(shown.model); });
+  glCanvas.addEventListener('webglcontextrestored', () => { busy(true); initGL(); });
 
   function upload(mesh) {
     const a = gl.createVertexArray(), bufs = [gl.createBuffer(), gl.createBuffer()];
@@ -1929,7 +1963,7 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
   function weather(v, now) { const dt = clamp((now - dropsAt) / 1000, 0, .5), rain = (Number(v.rain) || 0) * (1 - clamp(v.cover || 0, 0, 1)); dropsAt = now; drops = rain > .04 ? Math.min(1, drops + dt * rain * .8, .25 + rain) : Math.max(0, drops - dt / 10); }
   function drawLamps(v, project, strobe, now) {
     flare = strobe; weather(v, now);
-    if (rearDue && !setup.open) { showRear(); }
+    if (rearDue && !setup.open && !carTimer) { showRear(); if (!rearDue && startRear) { startRear = false; busy(false); } }
     const near = cameraInCar(v)[1] >= 0 ? 1 : -1, front = shown, list = [];
     for (const set of [setup.open && setup.part !== 'rear' ? null : shownRear, setup.open && setup.part === 'rear' ? null : front]) { if (set) { shown = set; for (const side of [-near, near]) { const r = measure(v, project, side); if (r) list.push(r); } } }
     shown = front;
@@ -2404,10 +2438,11 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
     if (setup.open) { updatePanel(); layoutSetup(project); }
   });
 
+  let carTimer = 0;
   listen('car', (c) => {
     car = c;
     const id = `${c.carModel}.${c.carKey || 0}`;
-    if (c.carModel && id !== carId) { carId = id; loadCar(); if (setup.open) openSetup(true); }
+    if (c.carModel && id !== carId) { carId = id; clearTimeout(carTimer); if (setup.open) { loadCar(); openSetup(true); } else { for (const x of [shown, shownRear]) if (x && G) for (const m of Object.values(x.gpu)) m.free(); shown = null; shownRear = null; rearDue = false; carTimer = setTimeout(() => { carTimer = 0; try { loadCar(); } catch (e) { broke(e); } }, 0); } }
     if (!c.car || !c.state.world) { hideGL(); restLight(); editorLayer(false); sendHeadlights(NONE); }
   });
   api.on('layout', (l) => { remote = Boolean(l && l.remote); });
@@ -2423,6 +2458,7 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
   function obstacle() {
     if (!car) return 'the game has not sent any car data yet. Drive into the city and press again.';
     if (remote) return 'the editor works only in the game window itself.';
+    if (!G && glWait) return 'the lamps are still being prepared. Try again in a few seconds.';
     if (!G) return 'the browser gave no WebGL 2, so the 3D lamps cannot be shown.';
     if (!carId || !car.car || !car.state.world) return 'there is no car in the world right now. Leave the garage or the menu and go to the city.';
     if (performance.now() - viewAt > 1500) return 'the game is not sending the camera. Close the menu, open Photo mode and press again.';
@@ -2448,10 +2484,8 @@ void main(){vec4 m=texture(s,t*uS);float z=.30;vec2 e=smoothstep(vec2(0),vec2(z)
   });
 
   dayOnly = cfg.lights === 'drl';
-  try {
-    initGL();
-    if (G) say((saved ? 'running. ' : 'running. Cars it knows get their lamps by themselves. For others, open Photo mode in the city and press ') + (saved ? '' : ((api.hotkeys && api.hotkeys.place) || 'Alt+P') + '.'), 15);
-  } catch (e) { broke(e); }
+  busy(true);
+  try { initGL(); } catch (e) { busy(false); broke(e); }
   /*@TEST*/
 })();
 </script>

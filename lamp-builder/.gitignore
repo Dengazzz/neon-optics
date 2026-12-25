@@ -1,0 +1,5 @@
+__pycache__/
+projects/
+build/
+photos/
+data/body_*.json

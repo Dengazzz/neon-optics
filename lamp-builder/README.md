@@ -1,0 +1,60 @@
+# Lamp Builder for Neon Optics
+
+Draw your own headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz) and get them as a ready widget file. It runs on your own computer and opens in the browser.
+
+![Lamp Builder](https://raw.githubusercontent.com/Dengazzz/neon-optics/main/lamp-builder.jpg)
+
+## Start
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer. On Windows tick **Add Python to PATH**.
+2. Download [lamp-builder.zip](https://github.com/Dengazzz/neon-optics/releases/latest/download/lamp-builder.zip) and unpack it.
+3. Open a terminal in that folder and install what it needs:
+
+   ```
+   python -m pip install -r requirements.txt
+   ```
+4. Start it: `start.bat` on Windows, `./start.sh` on Linux and macOS. The page opens at `http://127.0.0.1:5190`.
+
+It needs a browser with WebGL2 (any current Chrome, Edge, Brave or Firefox). It was made and tested on Linux; the Windows and macOS start has not been tested yet, so please report problems.
+
+### Show the car around the lamp (optional)
+The car bodies belong to the game, so they are not included. If you have Need for Speed Underground 2 installed, read them from your own copy once:
+
+```
+python add_cars.py "C:\Games\Need for Speed Underground 2"
+```
+
+Then reload the page. Without this step everything works, the lamp is just shown without a car. Please do not share the `body_*.json` files it makes.
+
+## Make a lamp
+1. Choose the car and **Front** or **Rear** at the top.
+2. Choose how to start: **Ready base layout**, one of the eight ready packs, **From a photo**, or a blank sheet.
+3. Pick a part on the left and draw it right on the lamp. Drag a part to move it. The **blue arrow** pulls it towards the glass or deeper.
+4. The properties of the selected part are on the right: thickness, depth, colour inside the lens, light ring, soft or hard corners.
+5. **To other cars…** carries the drawing to other cars and fits it to each opening.
+
+Press **?** for all keys. Everything is saved by itself in the `projects` folder, with earlier versions in `projects/history`.
+
+## Put it in the game
+1. Press **To the game**, tick your sets and press **Build**.
+2. In the game press **F9 → Settings → Widgets → Add widget** and pick `build/neon-optics-my-lamps.html` in place of the old Neon Optics. Your settings stay.
+3. Get into the car you drew for. You can also choose the lamp in **Alt+L → My lamps**.
+
+The file has all the normal Neon Optics packs plus your lamps.
+
+## Parts
+| Part | What it is |
+|---|---|
+| Neon, Glass, Crystal | Light tubes: milky, clear with a thin thread, cut crystal |
+| Lens | Five-layer projector: bowl, light source, step, glass, shroud |
+| Tunnel | Endless "infinity" ring for tail lights |
+| Plate, Cut, Inlay | Steps of the housing, openings, carbon and other covers |
+| LED tray | Turn signal cells |
+| Wall | Keeps light out of the next part of the lamp |
+| Mach1 | Glowing badge |
+
+On the Skyline rear only the rings change: the body stays stock.
+
+## Good to know
+- The server listens only on your own computer and stops half an hour after you close the page.
+- Only players who install your file see your lamps, each on their own car.
+- Fan-made tool, not affiliated with nfsu2.xyz or Electronic Arts. It does not change any game files.

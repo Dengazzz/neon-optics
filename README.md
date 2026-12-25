@@ -6,6 +6,8 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
+**New: [Lamp Builder](lamp-builder/README.md).** Draw your own lamps in 3D and get them as a widget file.
+
 ## Install
 1. Download `neon-optics.html`. If it opens as a page, press Ctrl+S to save it.
 2. In the game press **F9 → Settings → Widgets → Add widget**.
@@ -51,7 +53,10 @@ Open the widget's settings in the game.
 | Glow strength, Halo around the light | How bright the lamps are and how far they shine |
 | Colour flow | Rainbow running through the lamp, slow colour change, or two colours |
 | Beam brightness | The game's own headlights. Lower it if their glow shows around the lamps |
-| Lamp quality | Choose Low if the game slows down |
+| Light inside the lenses, Lens colour always on | Colour of the light behind the lens glass |
+| Reflection inside the cover glass | How strongly the light shows on the inner side of the lamp glass |
+| Lamp quality | **Ultra** by default. Choose a lower one if the game slows down |
+| Protect the frame rate | Lowers the lamp detail by itself when the game slows down |
 | Motion sync | If the lamps trail behind the car or run ahead of it |
 
 ## The packs
@@ -62,12 +67,20 @@ Open the widget's settings in the game.
 In the aggressive packs:
 - every lamp is drawn for the shape of that car: three stepped layers with real depth, slanted lids over the lenses, carbon, black chrome
 - the neon is smooth and round, with a bright core
+- every lens is a real projector in five layers: dark metal bowl, light source, step ring, clear curved glass, shroud. The depth moves as the camera turns
 - the light spreads inside the lamp and reflects in its parts
 - the tail lights have endless infinity rings. Cars with round original lamps keep the same number of circles
 - the Skyline keeps its stock rear body: only the rings change
 - the running light turns into a sequential amber turn signal, and the rear rings blink too
 
 Also: matrix high beam that dims the lamp pointing at a car ahead, cornering light, start-up light show, rain drops on the glass.
+
+## Draw your own lamps
+![Lamp Builder](lamp-builder.jpg)
+
+The **Lamp Builder** is a small program for your computer. You place neon tubes, lenses, plates, LED trays and the badge right on the lamp in 3D, start from a ready base, a pack or a photo, and press one button to get a widget file with your lamps in **Alt+L → My lamps**.
+
+[⬇ Download lamp-builder.zip](https://github.com/Dengazzz/neon-optics/releases/latest/download/lamp-builder.zip) · [How to use it](lamp-builder/README.md)
 
 ## Good to know
 - Front lamps are placed automatically on 25 cars, rear lamps on 25 cars.

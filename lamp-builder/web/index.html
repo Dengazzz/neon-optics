@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Lamp Builder</title><meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 20 9 9h17l4 6-5 9H6z' fill='%23181a1f' stroke='%23c8f088' stroke-width='2'/><circle cx='17' cy='16' r='4' fill='%23c8f088'/></svg>">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header id="top">
+  <button id="projects" class="wide" title="My sets"><b id="projName">…</b><small id="saved"></small></button>
+  <div class="sep"></div>
+  <label class="pick"><span>Car</span><select id="car"></select></label>
+  <div class="seg" id="side"><button data-v="F">Front</button><button data-v="R">Rear</button></div>
+  <div class="sep"></div>
+  <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  <s></s>
+  <button id="start">Start over…</button>
+  <button id="carry">To other cars…</button>
+  <button id="help" title="Keys and tips (?)">?</button>
+  <button id="toGame" class="main">To the game</button>
+</header>
+<main>
+  <aside id="left">
+    <section id="tools"></section>
+    <section id="list"><h3>Parts <span id="count"></span></h3><div id="rows"></div></section>
+  </aside>
+  <section id="mid">
+    <div id="bar">
+      <div class="seg" id="planMode" title="Key Q"><button data-v="3">3D plan</button><button data-v="2">2D</button></div>
+      <div class="seg" id="level" title="Level for new parts"></div>
+      <label class="tick"><input type="checkbox" id="solo">This level only</label>
+      <s></s>
+      <label class="tick"><input type="checkbox" id="snap" checked>Snapping</label>
+      <label class="tick" id="photoBox" hidden><input type="checkbox" id="photoOn" checked>Photo <input type="range" id="photoAlpha" min="10" max="100" value="60"></label>
+      <button id="photoFix" hidden>Align photo</button>
+      <button id="fit" title="Fit to window (0)">Fit</button>
+    </div>
+    <div id="stage"><svg id="svg" tabindex="0"></svg><div id="hint"></div><div id="found" hidden></div><div id="empty" hidden></div><div id="pins" hidden></div><div id="menu" hidden></div><div id="warn"></div></div>
+  </section>
+  <div id="split" title="Drag to make the 3D view wider or narrower"></div>
+  <aside id="right">
+    <div id="view3d"><iframe id="eng" src="/engine" title="3D"></iframe><div id="wait3d">Preparing 3D…</div>
+      <div id="cams"><button data-cam="lamp">Lamp</button><button data-cam="straight">Straight</button><button data-cam="side">Side</button><button data-cam="game">As in game</button><button data-cam="car">Whole car</button><button id="big" title="More room for the car">Bigger</button></div></div>
+    <div id="lights"></div>
+    <div id="props"></div>
+  </aside>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script src="/web/geom.js"></script><script src="/web/app.js"></script>
+</body>
+</html>

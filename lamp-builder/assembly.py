@@ -34,6 +34,43 @@ def barrels(lenses, L):
     return out
 
 
+GLASS = .138
+
+
+def sliced(p):
+    """"""
+    if p.get('bowl') != 'lid': return None
+    h = (max(.1, float(p.get('lid', .6))) + GLASS) * float(p['r'])
+    if h > .985 * float(p['r']): return None
+    return float(p.get('ang', 0)) + np.pi / 2, h
+
+
+def bend(p, R):
+    """"""
+    r = float(p['r']); h = sliced(p)[1] + R - r; q = min(max(.02 * r, .12 * r + R - r), .9 * h); return h, q, float(np.sqrt(max(0., (R - q) ** 2 - (h - q) ** 2))), q
+
+
+def corner(p): h, q, xc, _ = bend(p, float(p['r'])); return float(np.arctan2(xc, h - q))
+
+
+def rim(p, R, t):
+    """"""
+    t = np.asarray(t, float); c = np.array([float(p['x']), float(p['y'])]); k = sliced(p)
+    if k is None: return c + R * np.c_[np.cos(t), np.sin(t)]
+    h, q, xc, _ = bend(p, R); h1, q1, x1, _ = bend(p, float(p['r'])); d1 = np.arctan2(x1, h1); d2 = np.arctan2(x1, h1 - q1); e = np.arctan2(xc, h - q)
+    d = (t - k[0] + np.pi) % (2 * np.pi) - np.pi; g = np.sign(d); d = np.abs(d); a = e * np.clip((d - d1) / max(1e-6, d2 - d1), 0, 1); b = e + (np.pi - e) * np.clip((d - d2) / (np.pi - d2), 0, 1)
+    x = np.where(d < d1, xc * np.tan(np.minimum(d, d1)) / np.tan(d1), np.where(d < d2, xc + q * np.sin(a), R * np.sin(b))); y = np.where(d < d1, h, np.where(d < d2, h - q + q * np.cos(a), R * np.cos(b)))
+    n = np.array([np.cos(k[0]), np.sin(k[0])]); return c + y[:, None] * n + (g * x)[:, None] * np.array([-n[1], n[0]])
+
+
+def room(p, R, G):
+    """"""
+    w = G - np.array([float(p['x']), float(p['y'])]); l = np.linalg.norm(w, axis=1); k = sliced(p)
+    if k is None: return R - l
+    h, q, xc, _ = bend(p, R); n = np.array([np.cos(k[0]), np.sin(k[0])]); y = w @ n; x = np.abs(w @ np.array([-n[1], n[0]])); a = y - (h - q); b = l - (R - q); e = np.arctan2(xc, h - q); th = np.arctan2(x, y)
+    corner = (x > xc) & (th < e) & (a > 0); return q - np.where(corner, np.hypot(x - xc, a), np.maximum(a, b))
+
+
 def halo(p, R):
     """Light ring in the lens shroud: (radius, half width) or None if it does not fit."""
     if p.get('halo', 'none') == 'none': return None
@@ -43,13 +80,14 @@ def halo(p, R):
 
 def ears(i, lenses, R, inside, keep):
     """Three mounting ears around the barrel: they turn to where there is room. inside(q) - distance to the edge of the opening, keep - other parts (points, radius)."""
-    p = lenses[i]; best = (0, -9., [])
+    p = lenses[i]; best = (0, -9., []); k9 = sliced(p)
     for a0 in np.arange(0, 120, 6):
         ok = []
         for a1 in (a0, a0 + 120, a0 + 240):
             t = np.radians(a1); q = np.array([p['x'], p['y']]) + (R[i] + 2.6) * np.array([np.cos(t), np.sin(t)]); m = float(inside(q)) - 2.6
+            if k9 is not None and abs((t - k9[0] + np.pi) % (2 * np.pi) - np.pi) < np.arccos(min(1., k9[1] / float(p['r']))) + 2.8 / R[i]: m = -9.
             for j, o in enumerate(lenses):
-                if j != i: m = min(m, float(np.hypot(*(q - [o['x'], o['y']]))) - R[j] - 2.8)
+                if j != i: m = min(m, -float(room(o, R[j], q[None])[0]) - 2.8)
             for V, w in keep: m = min(m, float(np.linalg.norm(V - q, axis=1).min()) - w - 2.4)
             if m > 0: ok.append((round(float(t), 3), m))
         c = (len(ok), min([m for _, m in ok], default=-9.), [t for t, _ in ok])
@@ -66,9 +104,70 @@ def quad(p):
     return np.roll(V, -k, axis=0)
 
 
+def level_depth(p, o): return round(TUBE[min(3, max(1, int(p.get('level', 2))))] * scale(o) + 1.6 + float(p.get('dz', 0)), 2)
+
+
+def is_quad(p): return len(p['pts']) == 4 and not p.get('curve') and p.get('soft') is None and p.get('grid', 'auto') == 'auto' and not any(v is not None for v in p.get('ps') or [])
+
+
+def tray_outline(p):
+    """"""
+    if is_quad(p): return quad(p)
+    V = np.array(lampa_region(p), float); V = V[np.linalg.norm(V - np.roll(V, 1, axis=0), axis=1) > .05]
+    return V if (V[:, 0] * np.roll(V[:, 1], -1) - np.roll(V[:, 0], -1) * V[:, 1]).sum() > 0 else V[::-1]
+
+
+def around(V, k=12): return np.concatenate([s + (t - s) * np.linspace(0, 1, k)[:, None] for s, t in zip(V, np.roll(V, -1, axis=0))])
+
+
+def strip(p, V):
+    """"""
+    K = np.array(p['pts'], float); K = K[:: 1 if (K[:, 0] * np.roll(K[:, 1], -1) - np.roll(K[:, 0], -1) * K[:, 1]).sum() > 0 else -1]; n = len(K); at = [int(np.argmin(np.linalg.norm(V - k, axis=1))) for k in K]; N = len(V); area = lambda q: (q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]).sum() / 2; full = area(V); best = None
+    chain = lambda i, j: V[[(at[i] + k) % N for k in range((at[j] - at[i]) % N + 1)]]
+    for i in range(n):
+        for j in range(i + 2, n):
+            if (j + 1) % n == i: continue
+            A, B = chain((i + 1) % n, j), chain((j + 1) % n, i)[::-1]
+            if len(A) < 2 or len(B) < 2: continue
+            la, lb = (np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))] for q in (A, B)); T = (la[-1] + lb[-1]) / 2; ma, mb = (j - i - 1) % n, (i - j - 1) % n
+            if ma == mb and ma > 1:
+                ka = np.array([la[(at[(i + 1 + k) % n] - at[(i + 1) % n]) % N] for k in range(ma + 1)]); kb = np.array([lb[-1 - (at[(j + 1 + k) % n] - at[(j + 1) % n]) % N] for k in range(mb + 1)])[::-1]
+            else: ka, kb = np.array([0, la[-1]]), np.array([0, lb[-1]])
+            kn = (ka / la[-1] + kb / lb[-1]) / 2
+            f = lambda u, v, A=A, B=B, la=la, lb=lb, ka=ka, kb=kb, kn=kn: (lambda sa, sb: np.c_[np.interp(sa, la, A[:, 0]), np.interp(sa, la, A[:, 1])] * (1 - v) + np.c_[np.interp(sb, lb, B[:, 0]), np.interp(sb, lb, B[:, 1])] * v)(np.interp(u, kn, ka), np.interp(u, kn, kb))
+            u = np.linspace(0, 1, 25); P0, P1 = f(u, 0.), f(u, 1.); w = np.linalg.norm(P1 - P0, axis=1); q = [area(np.array([P0[k], P0[k + 1], P1[k + 1], P1[k]])) for k in range(24)]
+            if min(q) < full * .004 or abs(sum(q) - full) > .05 * full: continue
+            g = float(w.mean() / T + .5 * w.std() / w.mean())
+            if best is None or g < best[0]: best = (g, f, kn)
+    return None if best is None or best[0] > 1.1 else best[1:]
+
+
+def tray_cells(p, V, turn):
+    """"""
+    n, m = int(np.clip(int(p.get('cols', 5)), 1, 24)), int(np.clip(int(p.get('rows', 2)), 1, 6)); S = strip(p, V) if p.get('grid', 'auto') != 'even' else None; C = []; area = lambda q: abs((q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]).sum()) / 2
+    if S:
+        f, kn = S; e0, e1 = f(np.array([0., 1.]), .5); back = e1[0] < e0[0]; ln = float(np.linalg.norm(np.diff(f(np.linspace(0, 1, 40), .5), axis=0), axis=1).sum()); wd = float(np.linalg.norm(f(np.linspace(0, 1, 9), 0.) - f(np.linspace(0, 1, 9), 1.), axis=1).mean()); gs, gt = min(.12 / n, .28 / ln), min(.12 / m, .34 / wd)
+        for i in range(n):
+            a0, a1 = i / n + gs, (i + 1) / n - gs; u = np.unique(np.r_[a0, [k for k in kn if a0 + .01 < k < a1 - .01], np.linspace(a0, a1, 4 if p.get('curve') else 2)])
+            for j in range(m): q = np.r_[f(u, j / m + gt), f(u[::-1], (j + 1) / m - gt)]; d = f(np.array([a1]), .5)[0] - f(np.array([a0]), .5)[0]; C.append((q, 1 - (i + .5) / n if back else (i + .5) / n, float(np.arctan2(d[1], d[0]))))
+        s = f(np.array([.5 / n, 1 - .5 / n]), .5); seg = [*(s[1] if back else s[0]), *(s[0] if back else s[1]), wd / 2 * .8]
+    else:
+        E = np.roll(V, -1, axis=0) - V; e = E[np.argmax(np.linalg.norm(E, axis=1))]; t = np.arctan2(e[1], e[0]); t = (t + np.pi / 2) % np.pi - np.pi / 2; X, Y = np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)]); q = V @ np.c_[X, Y]; lo, hi = q.min(0), q.max(0); W, H = (hi - lo) / [n, m]; g = min(.28, .12 * W, .12 * H); st = max(.12, min(W, H) / 24)
+        for i in range(n):
+            for j in range(m):
+                x, y = np.arange(-st, W + 2 * st, st), np.arange(-st, H + 2 * st, st); XX, YY = np.meshgrid(x, y); P = lo + [i * W, j * H] + np.c_[XX.ravel(), YY.ravel()]; d = np.minimum.reduce([XX.ravel(), W - XX.ravel(), YY.ravel(), H - YY.ravel(), a.sd(q, P)]).reshape(XX.shape) - g
+                for r in a.contourpy.contour_generator(x, y, d).lines(0):
+                    r = a.simp(r[:-1], .03) if len(r) > 6 else r[:0]
+                    if len(r) > 2 and area(r) > .14 * (W - 2 * g) * (H - 2 * g): C.append(((lo + [i * W, j * H] + r) @ np.c_[X, Y].T, (i + .5) / n, float(t)))
+        c = (lo + hi) / 2; seg = [*(np.array([lo[0] + W / 2, c[1]]) @ np.c_[X, Y].T), *(np.array([hi[0] - W / 2, c[1]]) @ np.c_[X, Y].T), float(hi[1] - lo[1]) / 2 * .8]
+    if not C: return [], seg
+    s = np.array([c[1] for c in C]); s = (s - s.min()) / max(1e-6, np.ptp(s)); s = {'back': 1 - s, 'out': np.abs(2 * s - 1), 'in': 1 - np.abs(2 * s - 1), 'all': s * 0}.get(turn, s); ccw = lambda q: q if (q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]).sum() > 0 else q[::-1]
+    return [[ccw(q).round(2).ravel().tolist(), int(round(float(k) * 31)), round(t, 2)] for (q, _, t), k in zip(C, s)], [round(float(v), 2) for v in seg]
+
+
 def cells(V, p, turn):
     """Order of the tray columns, 0..1: from the grille to the fender or as chosen for the whole lamp."""
-    n = int(np.clip(int(p.get('cols', 5)), 1, 16)); s = (np.arange(n) + .5) / n; s = (s - s[0]) / max(1e-6, s[-1] - s[0]) if n > 1 else s * 0
+    n = int(np.clip(int(p.get('cols', 5)), 1, 24)); s = (np.arange(n) + .5) / n; s = (s - s[0]) / max(1e-6, s[-1] - s[0]) if n > 1 else s * 0
     if V[1, 0] < V[0, 0]: s = 1 - s
     s = {'back': 1 - s, 'out': np.abs(2 * s - 1), 'in': 1 - np.abs(2 * s - 1), 'all': s * 0}.get(turn, s)
     return [int(round(float(x) * 31)) for x in s]
@@ -116,9 +215,9 @@ def plane(p, d):
 
 def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
     """-> (p, re, warn) or None if the mask cannot be built in this opening."""
-    z = float(np.clip(L.T / 45, .55, 1.15)); k = float(o.get('steps', 1)); R = barrels(lenses, L); I = []; t = np.arange(48) * np.pi / 24; ring = np.c_[np.cos(t), np.sin(t)]
-    for p, r in zip(lenses, R): I.append((np.array([p['x'], p['y']]) + (r + 1.6) * ring, np.zeros(48)))
-    for p in rings: I.append((np.array([p['x'], p['y']]) + (float(p['r']) * 1.04 + 2.) * ring, np.zeros(48)))
+    z = float(np.clip(L.T / 45, .55, 1.15)); k = float(o.get('steps', 1)); R = barrels(lenses, L); I = []; t = np.arange(48) * np.pi / 24
+    for p, r in zip(lenses, R): I.append((rim(p, r + 1.6, t), np.zeros(48)))
+    for p in rings: I.append((rim(p, float(p['r']) * 1.04 + 2., t), np.zeros(48)))
     for p in tubes:  # deep light guides live inside the opening; the upper ones lie above the mask and do not touch it
         V = points(p)
         if len(V) < 2 or int(p.get('level', 1)) < 1 or depth(p, V, lenses, o) + max([0, *(p.get('pz') or [])]) < 13 or inside_lens(V, lenses) >= 0: continue
@@ -128,9 +227,9 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
         if p['type'] != 'badge' or int(p.get('level', 1)) < 2: continue
         w = float(p['w']); h = w * .255; b = np.radians(float(p.get('rot', 0) or 0)); ax, ay = np.array([np.cos(b), np.sin(b)]), np.array([-np.sin(b), np.cos(b)])
         I.append((np.array([np.array([p['x'], p['y']]) + i * w * ax + j * h * ay for i in np.linspace(-1, 1, 9) for j in (-1, 0, 1)]), np.full(27, 1.8)))
-    trays = [(p, quad(p)) for p in parts if p['type'] == 'tray' and len(p['pts']) >= 4]
+    trays = [(p, tray_outline(p)) for p in parts if p['type'] == 'tray' and len(p['pts']) >= 3]
     for p, V in trays:  # the turn signal tray also stands inside the opening
-        W = np.concatenate([V[i] + (V[(i + 1) % 4] - V[i]) * np.linspace(0, 1, 12)[:, None] for i in range(4)]); I.append((W, np.full(len(W), 1.9)))
+        W = around(V); I.append((W, np.full(len(W), 1.9)))
     S, O = frames.layout(np.array(L.P, float), I, z, max(.2, k), most=11.5)
     if len(S) < 2: return None
     C = frames.contour(S, O[2])
@@ -145,8 +244,8 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
     if not rg: return None
     size = lambda r: abs(sum(r[i] * r[(i + 3) % len(r)] - r[(i + 2) % len(r)] * r[i + 1] for i in range(0, len(r), 2))); rg.sort(key=lambda x: -size(x[0])); O1 = rg[0][0]; op = a.sd(np.array(O1, float).reshape(-1, 2) / 10, L.G)
     hole = np.full(len(L.G), -99.)
-    for p, r in zip(lenses, R): hole = np.maximum(hole, r + .9 - np.linalg.norm(L.G - [p['x'], p['y']], axis=1))
-    for p in rings: hole = np.maximum(hole, float(p['r']) * 1.04 + 1. - np.linalg.norm(L.G - [p['x'], p['y']], axis=1))
+    for p, r in zip(lenses, R): hole = np.maximum(hole, room(p, r + .9, L.G))
+    for p in rings: hole = np.maximum(hole, room(p, float(p['r']) * 1.04 + 1., L.G))
     ring0 = hole.copy(); cut = np.full(len(L.G), -99.); pl, fields, P = [], [], []
     for p in parts:
         if p['type'] != 'plate' or len(p['pts']) < 3: continue
@@ -163,36 +262,47 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
             thick = min(4.4, max(1.6, w * 1.7))
             f = np.where(deep < dt + thick + 2., np.minimum(f, away(L.G, V) - w - 1.1), f)
         f = np.minimum(f, -cut); R9 = regions(L, f, small=2)
+        if len(R9) > 1:
+            sz = [abs(sum(r[i] * r[(i + 3) % len(r)] - r[(i + 2) % len(r)] * r[i + 1] for i in range(0, len(r), 2))) for r in (x[0] for x in R9)]
+            for x, q in zip(R9, sz):
+                if q < .06 * max(sz): C9 = np.array(x[0], float).reshape(-1, 2) / 10; f = np.where(a.sd(C9 if (C9[:, 0] * np.roll(C9[:, 1], -1) - np.roll(C9[:, 0], -1) * C9[:, 1]).sum() > 0 else C9[::-1], L.G) > -.6, np.minimum(f, -.5), f)
+            R9 = [x for x, q in zip(R9, sz) if q >= .06 * max(sz)]
         if not R9: warn.append((p, 'No room is left for the plate: it is fully taken by a lens, a cut or other parts')); continue
         for x in R9: pl.append([x, round(d, 2), lv - 1, MATS.index(p['mat']) if p.get('mat') in MATS else -1, skirt(p), *([tilt] if tilt else [])]); fields.append(f)
     # the housing is cut out under a plate: above the housing it stands on its skirt, below it lies in a well with walls
     under = np.max([f - .35 for f in fields], axis=0) if fields else np.full(len(L.G), -99.)
     frame = regions(L, np.minimum(L.D + 1.6, -np.maximum(op, np.minimum(np.maximum.reduce([ring0, cut, under]), L.D - 1.8))), small=6)
-    mask = regions(L, np.minimum(op + 2.8, -np.maximum.reduce([ring0, cut, under])), small=4); lids = []
-    for i, (p, r) in enumerate(zip(lenses, R)):  # lid: a separate shutter over the barrel
-        if p.get('bowl') != 'lid': continue
-        an = float(p.get('ang', 0)); q = L.G - [p['x'], p['y']]; h = q @ np.array([-np.sin(an), np.cos(an)]) - float(p.get('lid', .5)) * float(p['r'])
-        for x in regions(L, np.minimum(np.minimum(h, r + .4 - np.linalg.norm(q, axis=1)), L.D - .8), small=3): lids.append([i, x])
-    re = dict(z=scale(o), o=O1, h=[round(r, 2) for r in R], fields=fields, sk=-1 if o.get('skirt') == 'none' else SKIRT.index(o['skirt']) if o.get('skirt') in SKIRT else 1); re.update({k: v for k, v in (('l', lids), ('pl', pl)) if v})
+    mask = regions(L, np.minimum(op + 2.8, -np.maximum.reduce([ring0, cut, under])), small=4)
+    re = dict(z=scale(o), o=O1, h=[round(r, 2) for r in R], fields=fields, sk=-1 if o.get('skirt') == 'none' else SKIRT.index(o['skirt']) if o.get('skirt') in SKIRT else 1); re.update({k: v for k, v in (('pl', pl),) if v})
+    if any(sliced(p) for p in lenses): re['lc'] = [[round(float(np.cos(k[0])), 4), round(float(np.sin(k[0])), 4), round(k[1], 2)] if k else 0 for k in map(sliced, lenses)]
     # lens module: clamp ring and three mounting ears
     re['lk'] = [LOCK.get(p.get('hold', 'lugs'), 2) for p in lenses]
     for p, r in zip(lenses, R):
         if p.get('halo', 'none') != 'none' and halo(p, r) is None: warn.append((p, 'Not enough room for the light ring: make the lens smaller or move the neighbours apart'))
-    busy = [(V[None] if V.ndim == 1 else np.concatenate([V[i] + (V[(i + 1) % 4] - V[i]) * np.linspace(0, 1, 12)[:, None] for i in range(4)]), 1.) for _, V in trays] + [(np.concatenate([s + (t - s) * np.linspace(0, 1, 12)[:, None] for s, t in zip(V, V[1:])]), float(p.get('w', 1.2)) + .4) for p in parts if p['type'] == 'wall' and len(p['pts']) > 1 for V in [np.array(p['pts'], float)]] + [(V, w + .6) for V, w, d in way]
+    busy = [(around(V), 1.) for _, V in trays] + [(np.concatenate([s + (t - s) * np.linspace(0, 1, 12)[:, None] for s, t in zip(V, V[1:])]), float(p.get('w', 1.2)) + .4) for p in parts if p['type'] == 'wall' and len(p['pts']) > 1 for V in [np.array(p['pts'], float)]] + [(V, w + .6) for V, w, d in way]
     re['ea'] = [ears(i, lenses, R, lambda q: L.at(op, q[None])[0], busy) if p.get('ears', True) else [] for i, p in enumerate(lenses)]
-    if trays: re['tr'] = [[V.round(2).ravel().tolist(), int(np.clip(int(p.get('rows', 2)), 1, 6)), cells(V, p, o.get('turn', 'auto')), {'amber': 0, 'turn': 1, 'drl': 2}.get(p.get('role', 'amber'), 0) + (3 if p.get('look') == 'even' else 0), round(TUBE[min(3, max(1, int(p.get('level', 2))))] * scale(o) + 1.6 + float(p.get('dz', 0)), 2)] for p, V in trays]
+    if trays: re['tr'] = [[V.round(2).ravel().tolist(), int(np.clip(int(p.get('rows', 2)), 1, 6)), cells(V, p, o.get('turn', 'auto')), {'amber': 0, 'turn': 1, 'drl': 2}.get(p.get('role', 'amber'), 0) + (3 if p.get('look') == 'even' else 0), round(TUBE[min(3, max(1, int(p.get('level', 2))))] * scale(o) + 1.6 + float(p.get('dz', 0)), 2)] for p, V in trays if is_quad(p)]
+    if trays and not re['tr']: del re['tr']
+    tc = []
     for p, V in trays:
-        if L.at(L.D, V).min() < 3: warn.append((p, 'The tray goes over the edge of the lamp'))
-        C4 = np.concatenate([V[i] + (V[(i + 1) % 4] - V[i]) * np.linspace(0, 1, 12)[:, None] for i in range(4)])
-        if any(np.linalg.norm(C4 - [q['x'], q['y']], axis=1).min() < r + .8 for q, r in zip(lenses, R)): warn.append((p, 'The tray touches a lens'))
+        if is_quad(p): continue
+        C, seg = tray_cells(p, V, o.get('turn', 'auto'))
+        if not C: warn.append((p, 'The tray is too narrow for that many cells: use fewer rows')); continue
+        tc.append([V.round(2).ravel().tolist(), C, {'amber': 0, 'turn': 1, 'drl': 2}.get(p.get('role', 'amber'), 0) + (3 if p.get('look') == 'even' else 0), level_depth(p, o), seg])
+    if tc: re['tc'] = tc
+    for p, V in trays:
+        if not p.get('trim') and L.at(L.D, V).min() < 3: warn.append((p, 'The tray goes over the edge of the lamp'))
+        C4 = around(V)
+        if any(room(q, r + .8, C4).max() > 0 for q, r in zip(lenses, R)): warn.append((p, 'The tray touches a lens'))
     W = [p for p in parts if p['type'] == 'wall' and len(p['pts']) > 1]
     for p in W:
-        if L.at(L.D, np.array(p['pts'], float)).min() < 2: warn.append((p, 'The wall goes over the edge of the lamp'))
+        if not p.get('trim') and L.at(L.D, soften(p, 2.4)[0] if p.get('curve') else np.array(p['pts'], float)).min() < 2: warn.append((p, 'The wall goes over the edge of the lamp'))
     if W: re['w'] = [[Vw.round(2).ravel().tolist(), round(float(p.get('w', 1.2)), 2), round(min(66., max(FRONT, TUBE[min(3, max(1, int(p.get('level', 2))))] * scale(o) + 1.6 + float(p.get('dz', 0)))), 2), int(p.get('edge') == 'chrome'), -1 if skirt(p) is None else skirt(p), Zw.round(2).tolist() if np.any(Zw) else None, MATS.index(p['mat']) if p.get('mat') in MATS else -1] for p in W for Vw, Zw in [soften(p, float(p.get('w', 1.2)) + 1.2)]]
     if W:  # segments that block the light: the longest ones
-        G2 = sorted(([*map(float, s), *map(float, t)] for p in W for s, t in zip(p['pts'], p['pts'][1:])), key=lambda e: -np.hypot(e[2] - e[0], e[3] - e[1]))[:8]; re['wl'] = [[round(v, 1) for v in e] for e in G2]
+        G2 = sorted(([*map(float, s), *map(float, t)] for p in W for q in [p['pts'] if not p.get('curve') else [C[int(i)] for C in [soften(p, 2.4)[0]] for i in np.linspace(0, len(C) - 1, min(len(C), 1 + max(3, 8 // len(W))))]] for s, t in zip(q, q[1:])), key=lambda e: -np.hypot(e[2] - e[0], e[3] - e[1]))[:8]; re['wl'] = [[round(v, 1) for v in e] for e in G2]
     if o.get('tex') in ('rib', 'rings'): re['tx'] = 1 if o['tex'] == 'rib' else 2
     re['rb'] = [round(float(np.cos(np.radians(float(o.get('texa', 60))))), 3), round(float(np.sin(np.radians(float(o.get('texa', 60))))), 3), round(float(np.clip(float(o.get('texs', 2.2)), 1., 6.)), 2)]
     for p in parts:
         if p['type'] == 'badge': re['b'] = round(TUBE[min(3, max(1, int(p.get('level', 1))))] * scale(o) + 1.6 + float(p.get('dz', 0)), 2)
+        if p['type'] == 'rev' and p.get('level'): re['rv'] = round(TUBE[min(3, max(1, int(p['level'])))] * scale(o) + 1.6 + float(p.get('dz', 0)), 2)
     return [frame, [], mask], re

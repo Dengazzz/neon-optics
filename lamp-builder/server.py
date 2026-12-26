@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Lamp Builder: a local server (this computer only). python3 server.py [port] [--auto]"""
-import base64, http.server, json, os, re, socket, sys, threading, time, traceback, urllib.parse, webbrowser
+import shutil, base64, hashlib, http.server, json, os, re, socket, sys, threading, time, traceback, urllib.parse, webbrowser
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 PORT = next((int(x) for x in sys.argv[1:] if x.isdigit()), 5190); URL = 'http://127.0.0.1:%d/' % PORT
 PROJ, OUT, WEB, PHOTO = (os.path.join(HERE, d) for d in ('projects', 'build', 'web', 'photos'))
+if not os.path.isdir(PROJ) and os.path.isdir(os.path.join(HERE, 'examples')): shutil.copytree(os.path.join(HERE, 'examples'), PROJ)
 for d in (PROJ, OUT, PHOTO): os.makedirs(d, exist_ok=True)
 
 
@@ -11,7 +12,7 @@ def busy():
     with socket.socket() as s: s.settimeout(.4); return s.connect_ex(('127.0.0.1', PORT)) == 0
 
 
-VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py'))
+VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'cutglass.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py', 'cache.py', 'layering.py'))
 
 
 def older():
@@ -35,7 +36,7 @@ if __name__ == '__main__' and busy():
         if '--auto' in sys.argv: webbrowser.open(URL)
         sys.exit()
 
-import lampcore, widget, photo, baselayout
+import lampcore, widget, photo, baselayout, cache, layering
 AERO = json.load(open(os.path.join(lampcore.DEV, 'aero.json'))); PACKS = {'sign': 'Signature', 'xray': 'X-Ray', 'claw': 'Claw', 'trident': 'Trident', 'bracket': 'Bracket', 'hexa': 'Hexa', 'apex': 'Apex', 'slash': 'Slash'}
 lock = threading.Lock(); seen = [time.time()]; TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml'}
 clean = lambda s: re.sub(r'[^\w\- ]+', '', str(s), flags=re.U).strip()[:48] or 'Untitled'
@@ -55,6 +56,10 @@ def template(q): return {'parts': lampcore.parts_of(AERO[q['pack']][q['side']][q
 
 def scheme(q):
     with lock: return baselayout.make(q['side'], q['car'])
+
+
+def layers(q):
+    with lock: return layering.layers(q['side'], q['car'], q['parts'], q.get('opts'))
 
 
 def thumbs(q): return {k: {x: AERO[k][q['side']][q['car']][x] for x in ('g', 'eye', 'inf', 'n')} for k in PACKS if q['car'] in AERO[k][q['side']]}
@@ -105,15 +110,21 @@ def snapshot(q): d = os.path.join(PROJ, 'previews'); os.makedirs(d, exist_ok=Tru
 def transfer(q): return {'parts': lampcore.move(q['parts'], q['src'], q['dst'])}
 
 
+def code(n):
+    """"""
+    short = lambda n: 'my%s' % re.sub(r'\W', '', base64.b32encode(n.encode()).decode().lower())[:10]
+    same = sorted((f[:-5] for f in os.listdir(PROJ) if f.endswith('.json') and short(f[:-5]) == short(n)), key=lambda x: (len(x), x))
+    return short(n) if same[:1] == [n] else 'my' + hashlib.sha1(n.encode()).hexdigest()[:10]
+
+
 def game(q):
     """Build the widget: one file with all the ticked sets."""
     mine, names, warn = {}, {}, []; live = None; now = q.get('current')
     for i, n in enumerate(q['names']):
-        d = load({'name': n}); k = d.get('key') or 'my%s' % re.sub(r'\W', '', base64.b32encode(n.encode()).decode().lower())[:10]; Z = {'F': {}, 'R': {}}
-        for key, v in d.get('lamps', {}).items():
-            s, c = key.split(':')
-            if not v.get('parts'): continue
-            with lock: E, w = lampcore.build(s, c, v['parts'], v.get('opts'))
+        d = load({'name': n}); k = code(clean(n)); Z = {'F': {}, 'R': {}}
+        T = [(*key.split(':'), v['parts'], v.get('opts')) for key, v in d.get('lamps', {}).items() if v.get('parts')]
+        with lock: R = cache.many(T)
+        for (s, c, *_), (E, w) in zip(T, R):
             Z[s][c] = E; warn += [n + ' / ' + TITLE.get(c, c) + ': ' + x['text'] for x in w]
         if Z['F'] or Z['R']: mine[k] = Z; names[k] = n
         if n == now and k in mine: live = {'id': k, 'front': sorted(Z['F']), 'rear': sorted(Z['R']), 'cars': sorted({*Z['F'], *Z['R']}), 'stamp': str(q.get('stamp') or int(time.time()))}
@@ -126,7 +137,7 @@ def folder(q): import subprocess; d = {'build': OUT, 'projects': PROJ}[q.get('wh
 def ping(q): return {'ok': True, 'ver': VER}
 
 
-API = {f.__name__: f for f in (cars, lamp, template, scheme, thumbs, build, projects, load, save, stamp, rename, photo_put, photo_flat, photo_find, edge, snapshot, transfer, game, folder, ping)}; ENG = [0, b'']
+API = {f.__name__: f for f in (cars, lamp, template, scheme, layers, thumbs, build, projects, load, save, stamp, rename, photo_put, photo_flat, photo_find, edge, snapshot, transfer, game, folder, ping)}; ENG = [0, b'']
 
 
 class Page(http.server.BaseHTTPRequestHandler):

@@ -37,7 +37,7 @@ void main(){vec3 v=normalize(E-a),n=normalize(b);if(dot(n,v)<0.)n=-n;float f=max
   }
   function draw() { dirty = false; const v = view(); drawBody(v); H.car(feed()); W.carNow(); H.view(v); drawn++; if (window.Engine.onView) Engine.onView(); }
   const touch = () => { dirty = true; };
-  function rebuild() { if (!S.car) return; W.built.clear(); H.car({ ...feed(), carModel: 'NONE' }); W.carNow(); H.car(feed()); W.carNow(); W.showBoth(); touch(); }
+  function rebuild(side) { if (!S.car) return; if (side) { for (const k of [...W.built.keys()]) if (k.split('|')[2] === side) W.built.delete(k); } else W.built.clear(); H.car({ ...feed(), carModel: 'NONE' }); W.carNow(); H.car(feed()); W.carNow(); W.showBoth(); touch(); }
 
   // ---- mouse ----
   const grab = document.createElement('div'); grab.id = 'grab'; document.body.append(grab); let drag = null;
@@ -61,7 +61,7 @@ void main(){vec3 v=normalize(E-a),n=normalize(b);if(dot(n,v)<0.)n=-n;float f=max
       const E = (side === 'R' ? W.REAR : W.LIBRARY)[car], c = [0, 1, 2].map((i) => E.reduce((a, q) => a + q[i], 0) / E.length); S.focus = c; S.focus0 = [...c]; HOME.focus = [...c]; HOME.yaw = side === 'R' ? -Math.atan2(c[1], 1.7) * .9 : Math.atan2(c[1], 1.7) * .9; Engine.look('lamp', true); touch();
     },
     look(k, now) { const y = HOME.yaw || .3; S.focus = [...HOME.focus]; const V = { lamp: { yaw: y, pitch: .20, dist: .62 }, straight: { yaw: 0, pitch: .06, dist: 1.25 }, side: { yaw: y * 2.9, pitch: .10, dist: 1.2 }, top: { yaw: y, pitch: .75, dist: 1.2 }, game: { yaw: y * .8, pitch: .18, dist: 3.6 }, car: { yaw: y * 1.9, pitch: .16, dist: 4.6 } }[k]; if (k === 'car' || k === 'game') S.focus = [HOME.focus[0], HOME.focus[1] * (k === 'car' ? 0 : .3), HOME.focus[2]]; if (now) { S.cam = { ...V }; S.to = null; } else S.to = V; touch(); },
-    setLamp(side, car, entry) { const T = W.PLAN.moya[side]; if (entry) T[car] = entry; else delete T[car]; if (car === S.car) rebuild(); },
+    setLamp(side, car, entry) { const T = W.PLAN.moya[side]; if (entry) T[car] = entry; else delete T[car]; if (car === S.car) rebuild(side); },
     set(o) { for (const k of ['day', 'paint', 'lights', 'turn', 'brake', 'back', 'bodyOn']) if (k in o) S[k] = o[k]; if (o.cfg) W.set(o.cfg); if (o.quiet !== true) { W.set({ lights: 'full' }); } touch(); },
     settings(o) { W.set(o); touch(); }, next: async () => { if (S.to) { S.cam = { ...S.to }; S.to = null; } if (S.car) draw(); }, info: () => ({ drawn, errs, car: S.car, shown: Boolean(W.shown), rear: Boolean(W.rear), focus: S.focus }), camera: S,
     picture() { if (S.car) draw(); const c = document.createElement('canvas'); const Q = Math.max(1, Math.min(2, 1600 / innerWidth)); c.width = innerWidth * Q; c.height = innerHeight * Q; const q = c.getContext('2d'); q.scale(Q, Q); q.imageSmoothingQuality = 'high'; q.drawImage(cv, 0, 0, innerWidth, innerHeight); const l = document.getElementById('gl'), r = l.getBoundingClientRect(); if (r.width) q.drawImage(l, r.left, r.top, r.width, r.height); return c.toDataURL('image/jpeg', .9); },

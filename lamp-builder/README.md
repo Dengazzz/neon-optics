@@ -32,6 +32,12 @@ Then reload the page. Without this step everything works, the lamp is just shown
 4. The properties of the selected part are on the right: thickness, depth, colour inside the lens, light ring, soft or hard corners.
 5. **To other cars…** carries the drawing to other cars and fits it to each opening.
 
+6. **Bend a line** (F) bends any tube, wall or plate edge. **Sort into layers** puts the running light on top, the mask in the middle and the lenses deep.
+
+Five ready sets are included as examples: Z Style, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
+
+**Updating?** Unpack the new version into a new folder and copy your `projects` folder over.
+
 Press **?** for all keys. Everything is saved by itself in the `projects` folder, with earlier versions in `projects/history`.
 
 ## Put it in the game
@@ -46,9 +52,11 @@ The file has all the normal Neon Optics packs plus your lamps.
 |---|---|
 | Neon, Glass, Crystal | Light tubes: milky, clear with a thin thread, cut crystal |
 | Lens | Five-layer projector: bowl, light source, step, glass, shroud |
-| Tunnel | Endless "infinity" ring for tail lights |
-| Plate, Cut, Inlay | Steps of the housing, openings, carbon and other covers |
-| LED tray | Turn signal cells |
+| Tunnel | Endless "infinity" ring for tail lights, round or with a brow |
+| Plate, Cut | Steps of the housing and openings |
+| Cover | Carbon, ribs or honeycomb on any area, without changing its shape |
+| Reverse light | Reverse lights, as many as you like |
+| LED tray | Turn signal cells in a tray of any shape |
 | Wall | Keeps light out of the next part of the lamp |
 | Mach1 | Glowing badge |
 

@@ -1,20 +1,4 @@
-"""The core of the builder: turns parts (tubes, lenses, plates ...) into a lamp in the Neon Optics widget format.
-
-A part is a plain dictionary. Coordinates in lamp units: 1 = 2.2 mm, (0,0) is the lower left corner of the opening.
-  tube   {pts:[[x,y]..], closed | circle:[x,y,r] | arc:[x,y,r,angle0,angle1], w0, w1, role:drl|turn|accent|amber, look:neon|glass|crystal, level:0..3, dz, s0, s1, cut, channel:through|own|none}
-  lens   {x, y, r, role:auto|low|high|bi, bowl:round|lid|free, open, lid, ang, rad:[40], dz, tint:'#rrggbb', glow:beam|always}
-  ring   {x, y, r}                       - ring "infinity"
-  plate  {pts, level:1..4}               - plate: everything inside the outline lies on this level (4 = floor)
-  inlay  {pts, mat}                      - inlay of carbon, satin ...
-  badge  {x, y, w, rot, level, dz}                  - glowing Mach1 badge, rot: rotation in degrees
-  tray   {pts:[4 corners], rows, cols, role:amber|turn|drl, look:led|even, level, dz}  - turn signal tray with cells
-  wall   {pts, w, level, dz, edge:black|chrome}  - solid wall from the mask upwards, blocks light
-  lens also: hold:lugs|bolts|smooth|none (clamp ring), ears:true (three mounting ears), halo:none|full|open, halow, halor, haloa (light ring in the shroud)
-  rev    {x, y, w, h, rot}               - reverse light
-Lamp settings opts: steps - step width, form: real (built from separate parts, assembly.py) | flat (flat steps of straight lines and arcs) | frame (frame with cut-outs for the parts) | facet (facets around the parts) | flow (flows around the parts),
-  tex: smooth|rib|rings (mask pattern), texa - rib angle, texs - pitch,
-  turn: auto (to the fender) | back (to the grille) | out (from the middle) | in (to the middle) | all (at once) | own (own order), mats - level materials.
-"""
+""""""
 import os, sys, json
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '2')
 DEV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
@@ -44,9 +28,53 @@ def fil(V, w):
 
 
 a.fil = fil
+slow_sd = a.sd
 
 
-def special(p): return p.get('soft') is not None or any(v is not None for v in p.get('ps') or []) or any(p.get('pz') or [])
+def sd(P, q):
+    """"""
+    L = next((b for b in _base.values() if b.G is q), None)
+    if L is None or len(P) < 12: return slow_sd(P, q)
+    A = np.asarray(P, float); B = np.roll(A, -1, 0); D = B - A; keep = (D * D).sum(1) > 1e-12; A, B, D = A[keep], B[keep], D[keep]; m = len(A)
+    n = np.maximum(1, np.ceil(np.linalg.norm(D, axis=1) / .8)).astype(int); own = np.repeat(np.arange(m), n); t = (np.arange(len(own)) - np.repeat(np.r_[0, np.cumsum(n)[:-1]], n) + .5) / np.repeat(n, n); M = (A[own] + D[own] * t[:, None]).astype(np.float32); mm = (M * M).sum(1)
+    j, i, G = L._c; near = np.empty(len(G), int)
+    for k in range(0, len(G), 4096): near[k:k + 4096] = np.argmin(mm - 2 * G[k:k + 4096] @ M.T, axis=1)
+    near = own[near].reshape(len(j), len(i)); ny, nx = L.sh; v = np.clip(np.searchsorted(j, np.arange(ny), 'right') - 1, 0, len(j) - 2); u = np.clip(np.searchsorted(i, np.arange(nx), 'right') - 1, 0, len(i) - 2); best = np.full(len(q), 1e18); dd = (D * D).sum(1)
+    for a0, b0 in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        c = near[np.ix_(v + a0, u + b0)].ravel()
+        for o in (-1, 0, 1):
+            e = (c + o) % m; w = q - A[e]; f = np.clip((w * D[e]).sum(1) / dd[e], 0, 1); w = w - D[e] * f[:, None]; best = np.minimum(best, (w * w).sum(1))
+    z = np.nonzero(best < 9.)[0]
+    for k in range(0, len(z), 4096):
+        w = q[z[k:k + 4096], None] - A; f = np.clip((w * D).sum(2) / dd, 0, 1); w -= D * f[..., None]; best[z[k:k + 4096]] = (w * w).sum(2).min(1)
+    out = np.sqrt(best).reshape(L.sh); inside = np.zeros(L.sh, bool)
+    for r, y in enumerate(L.y):
+        k = (A[:, 1] > y) != (B[:, 1] > y)
+        if k.any(): inside[r] = (k.sum() - np.searchsorted(np.sort(A[k, 0] + D[k, 0] * (y - A[k, 1]) / D[k, 1]), L.x, 'right')) % 2 == 1
+    return np.where(inside, out, -out).ravel()
+
+
+a.sd = sd
+
+
+def special(p): return bool(p.get('curve')) or p.get('soft') is not None or any(v is not None for v in p.get('ps') or []) or any(p.get('pz') or [])
+
+
+def curved(V, Z, hard, shut):
+    """"""
+    P = np.c_[V, Z]; n = len(P); H = [i for i in range(n) if hard[i]]
+    if shut and H: P = np.r_[P[H[0]:], P[:H[0]], P[H[0]:H[0] + 1]]; H = [(i - H[0]) for i in H] + [n]
+    elif shut: P = np.r_[P, P[:1]]
+    m = len(P); cut = sorted({0, m - 1, *H}); out = []
+    for a0, b0 in zip(cut, cut[1:]):
+        A = P[a0:b0 + 1]; k = len(A) - 1; h = np.sqrt(np.maximum(np.linalg.norm(np.diff(A[:, :2], axis=0), axis=1), 1e-3)); d = np.diff(A, axis=0) / h[:, None]; T = np.zeros_like(A)
+        for i in range(1, k): T[i] = (d[i - 1] * h[i] + d[i] * h[i - 1]) / (h[i - 1] + h[i])
+        if shut and len(cut) == 2 and k > 1 and not H: T[0] = T[k] = (d[k - 1] * h[0] + d[0] * h[k - 1]) / (h[k - 1] + h[0])
+        else: T[0] = 2 * d[0] - T[1] if k > 1 else d[0]; T[k] = 2 * d[k - 1] - T[k - 1] if k > 1 else d[0]
+        for i in range(k):
+            N = int(np.clip(np.ceil(np.linalg.norm(A[i + 1, :2] - A[i, :2]) / 1.6), 4, 16)); u = (np.arange(N) / N)[:, None]
+            out.append(A[i] * (2 * u ** 3 - 3 * u ** 2 + 1) + T[i] * h[i] * (u ** 3 - 2 * u ** 2 + u) + A[i + 1] * (3 * u ** 2 - 2 * u ** 3) + T[i + 1] * h[i] * (u ** 3 - u ** 2))
+    o = np.r_[np.concatenate(out), P[-1:]]; return o[:, :2], o[:, 2]
 
 
 def soften(p, w, gap=.5):
@@ -54,6 +82,7 @@ def soften(p, w, gap=.5):
     ps - the same for single points, pz - extra depth at each point. -> (points, depths)."""
     if p.get('circle') or p.get('arc'): V = points(p); return V, np.zeros(len(V))
     V = np.array(p['pts'], float); n = len(V); shut = bool(p.get('closed')) and n > 2; S = list(p.get('ps') or []) + [None] * n; Z = np.array((list(p.get('pz') or []) + [0.] * n)[:n], float); o, z = [], []
+    if p.get('curve') and n > 2: o, z = curved(V, Z, [v is not None and v < .03 for v in S[:n]], shut); k = np.r_[True, np.linalg.norm(np.diff(o, axis=0), axis=1) > .02]; return o[k], z[k]
     if not shut: o.append(V[0]); z.append(Z[0])
     for i in range(0 if shut else 1, n if shut else n - 1):
         q, b, c = V[i - 1], V[i], V[(i + 1) % n]; l1, l2 = max(1e-6, np.linalg.norm(b - q)), max(1e-6, np.linalg.norm(c - b)); d1, d2 = (b - q) / l1, (c - b) / l2; g = float(np.arccos(np.clip(d1 @ d2, -1, 1))); s = S[i] if S[i] is not None else p.get('soft')
@@ -69,7 +98,7 @@ def soften(p, w, gap=.5):
 
 def region(p):
     """Outline of a plate or an inlay: corners are hard unless told otherwise."""
-    if p.get('soft') is None and not any(v is not None for v in p.get('ps') or []): return np.array(p['pts'], float)
+    if not p.get('curve') and p.get('soft') is None and not any(v is not None for v in p.get('ps') or []): return np.array(p['pts'], float)
     return soften({**p, 'closed': True, 'soft': p.get('soft') or 0, 'pz': None}, 1.)[0][:-1]
 
 
@@ -169,7 +198,7 @@ def tube_depth(p):
 def bowl(p):  # edge of the opening around a lens: 40 radii
     r = float(p['r']); th = np.arange(40) * np.pi / 20; k = float(p.get('open', 1.12)); R = np.full(40, max(r * k, r + 1.2)); m = p.get('bowl', 'round')
     if m == 'free' and p.get('rad'): return np.maximum(np.interp(th, np.arange(len(p['rad']) + 1) * 2 * np.pi / len(p['rad']), [*p['rad'], p['rad'][0]]) * r, r * .3)
-    if m == 'lid':  # lid: a straight cut from above
+    if m == 'lid':
         an = float(p.get('ang', 0)); c = np.sin(th - an); lim = float(p.get('lid', .5)) * r
         with np.errstate(divide='ignore', invalid='ignore'): R = np.where(c > 1e-3, np.minimum(R, lim / np.maximum(c, 1e-3)), R)
     return R
@@ -201,11 +230,56 @@ def clean_steps(L, tubes, parts, k):
     return [C1, C2, np.full(len(L.G), -50.)], S
 
 
+def fence(L, parts, say):
+    """"""
+    out = []
+    for p in parts:
+        t = p['type']
+        if t in ('tube', 'wall') and (p.get('circle') or p.get('arc') or len(p.get('pts') or []) > 1):
+            w = max(float(p.get('w0', 2.4)), float(p.get('w1', p.get('w0', 2.4)))) if t == 'tube' else float(p.get('w', 1.2)); S, Z = soften(p, w if t == 'tube' else w + 1.2) if special(p) else (points(p), None)
+            if t == 'tube': S = S if special(p) else a.fil(S, w)
+            Z = np.zeros(len(S)) if Z is None or len(Z) != len(S) else Z; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=1))]; T = l[-1]
+            if T < 1e-6 or L.at(L.D, S).min() > -1.2 and L.at(L.D, np.c_[np.interp(np.arange(0, T, 2.), l, S[:, 0]), np.interp(np.arange(0, T, 2.), l, S[:, 1])]).min() > -1.2: out.append(p); continue
+            s = np.linspace(0, T, max(16, int(T * 4))); at = lambda q: np.c_[np.interp(q, l, S[:, 0]), np.interp(q, l, S[:, 1])]; ok = L.at(L.D, at(s)) >= w + .4; shut = float(np.linalg.norm(S[0] - S[-1])) < .35 and len(S) > 3; e = np.flatnonzero(np.diff(np.r_[0, ok.astype(int), 0])).reshape(-1, 2); E = [(s[i], s[j - 1]) for i, j in e]
+            if shut and len(E) > 1 and ok[0] and ok[-1]: E = [(E[-1][0], T + E[0][1])] + E[1:-1]
+            E = [x for x in E if x[1] - x[0] > max(3., 2 * w)]; say(p, 'Outside the lamp frame: trimmed at the edge' if E else 'Completely outside the lamp frame: not shown')
+            for s0, s1 in E:
+                k = np.r_[s0, [v for v in np.r_[l, l[1:] + T] if s0 + .05 < v < s1 - .05], s1]; q = {**p, 'pts': at(k % T if s1 > T else k).tolist(), 'closed': False, 'soft': 0, 'cut': None, 'trim': True}
+                for x in ('circle', 'arc', 'curve', 'ps', 'pz'): q.pop(x, None)
+                if np.any(Z): q['pz'] = np.interp(k % T if s1 > T else k, l, Z).tolist()
+                if t == 'tube':
+                    f0, f1 = s0 / T, min(1., s1 / T); w0, w1 = float(p.get('w0', 2.4)), float(p.get('w1', p.get('w0', 2.4))); a0, a1 = float(p.get('s0', 0)), float(p.get('s1', 1)); q.update(w0=round(w0 + (w1 - w0) * f0, 2), w1=round(w0 + (w1 - w0) * f1, 2), s0=round(a0 + (a1 - a0) * f0, 3), s1=round(a0 + (a1 - a0) * f1, 3))
+                out.append(q)
+            continue
+        if t in ('badge', 'rev', 'lens', 'ring'):
+            if p.get('r'): r = float(p['r']); u = np.arange(16) * np.pi / 8; C = r * np.c_[np.cos(u), np.sin(u)]; far = float(L.at(L.D, [float(p['x']), float(p['y'])])[0]) < r * .55
+            else: w = float(p['w']); h = w * .255 if t == 'badge' else float(p['h']); b = np.radians(float(p.get('rot', 0) or 0)); X, Y = np.array([np.cos(b), np.sin(b)]), np.array([-np.sin(b), np.cos(b)]); C = np.array([i * w * X + j * h * Y for i in (-1, 0, 1) for j in (-1, 1)]); far = float(L.at(L.D, C + [p['x'], p['y']]).min()) < -.8
+            if far:
+                gx, gy = np.meshgrid(np.arange(2, L.n, 1.5), np.arange(2, L.h, 1.5)); Q = np.c_[gx.ravel(), gy.ravel()]
+                for k in .95 ** np.arange(40):
+                    z = np.min([L.at(L.D, Q + v * k) for v in C], axis=0) > 1.2
+                    if z.any(): q = Q[z][np.argmin(np.linalg.norm(Q[z] - [float(p['x']), float(p['y'])], axis=1))]; p = {**p, 'x': float(q[0]), 'y': float(q[1]), **({'r': r * k} if p.get('r') else {'w': w * k, **({'h': h * k} if t == 'rev' else {})})}; say(p, 'Outside the lamp frame: moved inside'); break
+        elif t == 'tray' and len(p['pts']) > 2:
+            V = region(p) if len(p['pts']) > 4 or p.get('curve') else np.array(p['pts'], float)
+            if L.at(L.D, V).min() < -1:
+                V = V if (V[:, 0] * np.roll(V[:, 1], -1) - np.roll(V[:, 0], -1) * V[:, 1]).sum() > 0 else V[::-1]; R = smooth_regions(L, np.minimum(a.sd(V, L.G), L.D - 1.6)); say(p, 'The tray leaves the lamp frame: trimmed at the edge' if R else 'Completely outside the lamp frame: not shown')
+                if not R: continue
+                B = max((np.array(x[0], float).reshape(-1, 2) / 10 for x in R), key=lambda q: np.ptp(q[:, 0]) * np.ptp(q[:, 1])); B = a.simp(B, .25); p = {**p, 'pts': (B if len(B) != 4 else np.r_[B, [(B[0] + B[-1]) / 2]]).tolist(), 'trim': True}
+                for x in ('curve', 'ps', 'pz', 'soft'): p.pop(x, None)
+        out.append(p)
+    return out
+
+
+REAR_LIGHT = {'drl': (3, '#ff1a22'), 'turn': (4, '#ff7a10'), 'rev': (5, '#fff6e6')}
+
+
 def build(side, car, parts, opts=None):
     """-> (entry, warnings). entry goes into the widget's AERO table as is."""
     o = opts or {}; L = base(side, car); warn = []; ds = discs(side, car); parts = [p for p in parts if not p.get('hidden')]; parts = [{**p, 'pts': p['pts']} if p.get('pts') else p for p in parts]
     say = lambda p, t: warn.append({'id': p.get('id'), 'text': t})
     order = {'low': 1, 'bi': 1, 'auto': 0, 'high': 0}
+    if not ds: parts = fence(L, parts, say)
+    if side == 'R': parts = [{**p, 'role': 'high', 'tint': p.get('tint') or REAR_LIGHT[p.get('job', 'drl')][1]} if p['type'] == 'lens' else p for p in parts]
     lenses = [p for p in parts if p['type'] == 'lens']; tubes = [p for p in parts if p['type'] == 'tube']
     if any(p.get('role', 'auto') != 'auto' for p in lenses): lenses.sort(key=lambda p: order[p.get('role', 'auto')])
     form0 = {'clean': 'real'}.get(o.get('form', 'real'), o.get('form', 'real')); rings0 = [p for p in parts if p['type'] == 'ring']
@@ -214,14 +288,19 @@ def build(side, car, parts, opts=None):
     if real is None:
         for p in parts:
             if p['type'] in ('tray', 'wall'): say(p, 'A tray and a wall exist only in the “Separate parts” housing')
-    halos = {}
+    halos = {}; cuts9 = []
     if not ds:  # light rings of the lenses: ordinary light guides, but they sit in the shroud of their lens
         for i, (p, r) in enumerate(zip(lenses, assembly.barrels(lenses, L))):
             z = assembly.halo(p, r)
             if not z: continue
             t = {'type': 'tube', 'id': p.get('id'), 'w0': round(z[1], 2), 'w1': round(z[1], 2), 'role': p.get('halor', 'drl'), 'look': p.get('halol', 'neon'), 'level': 2, 'dz': 0, 's0': 0, 's1': 1, 'channel': 'own'}; c = [float(p['x']), float(p['y']), z[0]]; g0 = float(p.get('haloa', 270))
-            t.update({'circle': c} if p['halo'] == 'full' else {'arc': [*c, g0 + 38, g0 + 322]}); halos[id(t)] = i; tubes = tubes + [t]
-    own = []  # (field, which levels to cut)
+            if assembly.sliced(p) is None: t.update({'circle': c} if p['halo'] == 'full' else {'arc': [*c, g0 + 38, g0 + 322]})
+            else:
+                full = p['halo'] == 'full'; k = assembly.sliced(p); a0, a1 = np.radians([g0 if full else g0 + 38, g0 + (360 if full else 322)]); e = assembly.corner(p)
+                if not full and abs((np.radians(g0) - k[0] + np.pi) % (2 * np.pi) - np.pi) < e + .2: a0, a1 = k[0] + e, k[0] + 2 * np.pi - e; t['cut'] = [round(float(-np.sin(k[0])), 3), round(float(np.cos(k[0])), 3)]
+                V = assembly.rim(p, z[0], np.linspace(a0, a1, 181)); V = V[np.r_[True, np.linalg.norm(np.diff(V, axis=0), axis=1) > .05]]; t.update(pts=(V[:-1] if full else V).tolist(), closed=full, soft=0)
+            halos[id(t)] = i; tubes = tubes + [t]
+    own = []; revs = []
     all3 = (0, 1, 2); deep_order = []
     for p in tubes:
         V = points(p)
@@ -268,13 +347,14 @@ def build(side, car, parts, opts=None):
         L.eye.append([x, y, r, *lim])
     for p in parts:
         if p['type'] == 'ring':
-            c = np.array([p['x'], p['y']], float); r = float(p['r']); L.inf.append([*c, r])
+            c = np.array([p['x'], p['y']], float); r = float(p['r']); L.inf.append([*c, r]); k9 = assembly.sliced(p); cuts9.append([round(float(np.cos(k9[0])), 4), round(float(np.sin(k9[0])), 4), round(k9[1], 2)] if k9 else [])
             if not ds:
-                own.append((r + 1.2 - np.linalg.norm(L.G - c, axis=1), all3, 'ring'))
+                own.append((assembly.room(p, r + 1.2, L.G), all3, 'ring'))
                 if float(L.at(L.D, c)[0]) < r + 2: say(p, 'The ring goes over the edge of the lamp')
             elif min(np.linalg.norm(c - q) + r - R for q, R, _ in ds) > .5: say(p, 'The ring is larger than the lamp circle')
         if p['type'] in ('badge', 'rev') and not ds:
             w = float(p['w']); h = w * .255 if p['type'] == 'badge' else float(p['h']); L.rec[p['type']] = [float(p['x']), float(p['y']), w, h]
+            if p['type'] == 'rev': revs.append([round(float(p['x']), 1), round(float(p['y']), 1), round(w, 1), round(h, 1), round(float(np.radians(float(p.get('rot', 0) or 0))), 3), assembly.level_depth(p, o) if real is not None and p.get('level') else 7, int(np.clip(int(p.get('n') or 0), 0, 12)), round(float(p.get('slant', 1)), 2)])
             t = np.radians(float(p.get('rot', 0) or 0)); ax, ay = np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)]); c = np.array([p['x'], p['y']], float); q = L.G - c
             if abs(t) > 1e-4: L.rec[p['type']].append(float(t))
             f = np.minimum(w + .8 - np.abs(q @ ax), h + .8 - np.abs(q @ ay)); own.append((f, all3, 'rec'))
@@ -311,7 +391,7 @@ def build(side, car, parts, opts=None):
             C = [closing(L, A, 5.4 * k, 4.5 * min(1, k + .1)), closing(L, A, 2.7 * k, 2.6 * min(1, k + .1)), closing(L, A, 0., 2. if k > .3 else .3)]
         for p in parts:
             if p['type'] != 'plate' or len(p['pts']) < 3: continue
-            s = a.sd(np.array(p['pts'], float), L.G); lv = int(p.get('level', 2)); st = float(p.get('step', 2.4))
+            s = a.sd(region(p), L.G); lv = int(p.get('level', 2)); st = float(p.get('step', 2.4))
             for i in all3: C[i] = np.maximum(C[i], s - st * i) if lv > i + 1 else np.minimum(C[i], -s)
         if clean is not None:  # the tubes stand on a flat plane; openings only for lenses, rings and whatever is sunk into the floor
             hole = np.full(len(L.G), -99.)
@@ -328,7 +408,7 @@ def build(side, car, parts, opts=None):
         lid = np.full(len(L.G), -9.); vm = []
         for p in parts:
             if p['type'] != 'inlay' or len(p['pts']) < 3: continue
-            f = np.minimum(np.minimum(a.sd(np.array(p['pts'], float), L.G), L.D - 1.2), -C[1] - .8); rg = a.regions(L, f, small=6, tol=.35)
+            f = np.minimum(np.minimum(a.sd(region(p), L.G), L.D - 1.2), -C[1] - .8); rg = a.regions(L, f, small=6, tol=.35)
             if not rg: say(p, 'Not enough room for the inlay: there is a channel or a lens here')
             out['v'] += rg; vm += [MATS.index(p.get('mat', 'carbon'))] * len(rg); lid = np.maximum(lid, f)
         if vm: out['vm'] = vm
@@ -338,13 +418,15 @@ def build(side, car, parts, opts=None):
         out['p'] = [smooth_regions(L, np.minimum(np.minimum(-C[i], L.D - 1.0), -lid) if i == 0 else np.minimum(-C[i], L.D - 1.0)) for i in all3] if clean is not None else [a.regions(L, np.minimum(np.minimum(-C[i], L.D - 1.0), -lid) if i == 0 else np.minimum(-C[i], L.D - 1.0), tol=tol[i], small=((14, 10, 8) if form == 'flow' else (40, 40, 40))[i]) for i in all3]
     way = {'out': 1, 'in': 2}.get(o.get('turn')); S = [points(p)[:, 0] for p in tubes if p.get('role') in ('turn', 'amber') and len(points(p)) > 1] if way else []; sweep = [round(float(min(x.min() for x in S)), 1), round(float(max(x.max() for x in S)), 1), way] if S else None
     out['g'] = [[np.round(V * 10, 1).ravel().tolist() if raw else np.round(V * 10).astype(int).ravel().tolist(), round(w0, 2), round(w1, 2), kd, round(u0, 2), round(u1, 2), d, [round(float(c), 2) for c in cut] if cut is not None else 0, *([lk, sweep if sweep and kd in 'TM' else None, *raw] if raw else [lk, sweep] if sweep and kd in 'TM' else [lk] if lk else [])] for V, w0, w1, kd, u0, u1, d, cut, lk, raw in L.g]
-    out['eye'] = [r1(e) for e in L.eye]; out['inf'] = [r1(e) for e in L.inf]; out.update({k: r1(v[:4]) + [round(x, 3) for x in v[4:]] for k, v in L.rec.items()})
+    out['eye'] = [r1(e) for e in L.eye]; out['inf'] = [r1(e) + k for e, k in zip(L.inf, cuts9)]; out.update({k: r1(v[:4]) + [round(x, 3) for x in v[4:]] for k, v in L.rec.items()})
+    if len(revs) > 1 or any(q[6] or q[7] != 1 for q in revs): out['revs'] = revs; out.pop('rev', None)
+    if any(p.get('lean') for p in parts if p['type'] == 'ring') and not ds: out['il'] = [round(float(np.clip(float(p.get('lean') or 0), 0, 1)), 2) for p in parts if p['type'] == 'ring']
     if lenses and out['eye']:
         out['er'] = [{'auto': 0, 'low': 1, 'high': 2, 'bi': 3}[p.get('role', 'auto')] for p in lenses]; out['ez'] = [round(float(p.get('dz', 0)), 1) for p in lenses]
         if not any(out['er']): del out['er']
         if not any(out['ez']): del out['ez']
     if lenses and out['eye'] and any(p.get('tint') for p in lenses):  # own light colour inside the lens: [r, g, b, when it shines]
-        out['ec'] = [[*(int(p['tint'][i:i + 2], 16) for i in (1, 3, 5)), 2 if p.get('glow') == 'always' else 1] if p.get('tint') else 0 for p in lenses]
+        out['ec'] = [[*(int(p['tint'][i:i + 2], 16) for i in (1, 3, 5)), REAR_LIGHT[p.get('job', 'drl')][0] if side == 'R' else 2 if p.get('glow') == 'always' else 1] if p.get('tint') else 0 for p in lenses]
     if abs(float(o.get('shine', 1)) - 1) > 1e-3: out['gl'] = round(float(o['shine']), 2)  # reflection on the inner side of the glass
     m = o.get('mats') or DEFAULT_MATS
     if m != DEFAULT_MATS: out['m'] = [MATS.index(x) for x in m]
@@ -358,7 +440,7 @@ def parts_of(entry):
         nonlocal n; n += 1; P.append({'id': 'd%d' % n, **k})
     for e in entry['eye']:
         r = e[2]; rad = [round(max(v, r * .3) / r, 3) for v in e[3:]]; add(type='lens', x=e[0], y=e[1], r=r, role='auto', bowl='free', rad=rad, open=1.12, lid=.5, ang=.3)
-    for x, y, r in entry['inf']: add(type='ring', x=x, y=y, r=r)
+    for x, y, r, *k in entry['inf']: add(type='ring', x=x, y=y, r=r, **(dict(bowl='lid', lid=round(k[2] / r - assembly.GLASS, 2), ang=round(float(np.arctan2(k[1], k[0]) - np.pi / 2), 2)) if k else {}))
     for g in entry['g']:
         l, w0, w1, kd, s0, s1, d, cut = g[:8]; V = np.array(l, float).reshape(-1, 2) / 10; shut = bool(np.allclose(V[0], V[-1], atol=.35) and len(V) > 3); q = dict(w0=w0, w1=w1, role=ROLE[kd], look='neon', s0=s0, s1=s1, cut=cut or None)
         lv = 0 if d < 0 else 1 + int(np.argmin([abs(d - 1.5 - z) for z in DEPTH])); dz = round(d - (-1.5 if lv == 0 else DEPTH[lv - 1] + 1.5), 2); q.update(level=lv, dz=dz, channel='through' if lv else 'none')
@@ -366,6 +448,7 @@ def parts_of(entry):
         else: add(type='tube', pts=(V[:-1] if shut else V).round(1).tolist(), closed=shut, **q)
     if 'badge' in entry: x, y, w, h = entry['badge'][:4]; add(type='badge', x=x, y=y, w=w)
     if 'rev' in entry: x, y, w, h = entry['rev'][:4]; add(type='rev', x=x, y=y, w=w, h=h)
+    for x, y, w, h, t, d, k, s in entry.get('revs', []): add(type='rev', x=x, y=y, w=w, h=h, rot=round(float(np.degrees(t)), 1), n=k, slant=s)
     return P
 
 

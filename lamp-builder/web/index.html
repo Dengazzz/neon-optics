@@ -15,6 +15,7 @@
   <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
   <s></s>
   <button id="start">Start over…</button>
+  <button id="layers" title="Running light to the top, mask and turn signal to the middle, lenses to the bottom. The drawing stays yours, Ctrl+Z brings it back">Sort into layers</button>
   <button id="carry">To other cars…</button>
   <button id="help" title="Keys and tips (?)">?</button>
   <button id="toGame" class="main">To the game</button>
@@ -26,6 +27,7 @@
   </aside>
   <section id="mid">
     <div id="bar">
+      <button id="hideL" class="hidebar">«</button>
       <div class="seg" id="planMode" title="Key Q"><button data-v="3">3D plan</button><button data-v="2">2D</button></div>
       <div class="seg" id="level" title="Level for new parts"></div>
       <label class="tick"><input type="checkbox" id="solo">This level only</label>
@@ -34,8 +36,9 @@
       <label class="tick" id="photoBox" hidden><input type="checkbox" id="photoOn" checked>Photo <input type="range" id="photoAlpha" min="10" max="100" value="60"></label>
       <button id="photoFix" hidden>Align photo</button>
       <button id="fit" title="Fit to window (0)">Fit</button>
+      <button id="hideR" class="hidebar">»</button>
     </div>
-    <div id="stage"><svg id="svg" tabindex="0"></svg><div id="hint"></div><div id="found" hidden></div><div id="empty" hidden></div><div id="pins" hidden></div><div id="menu" hidden></div><div id="warn"></div></div>
+    <div id="stage"><svg id="svg" tabindex="0"></svg><div id="hint"></div><div id="found" hidden></div><div id="empty" hidden></div><div id="pins" hidden></div><div id="menu" hidden></div><div id="warn"></div><div id="wait">Building the lamp…</div></div>
   </section>
   <div id="split" title="Drag to make the 3D view wider or narrower"></div>
   <aside id="right">

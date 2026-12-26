@@ -3,3 +3,4 @@ projects/
 build/
 photos/
 data/body_*.json
+cache/

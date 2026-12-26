@@ -1,12 +1,14 @@
 # Neon Optics
 
-Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car.
+Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car, plus 5 lamp sets drawn in the Lamp Builder.
 
 ![Headlights and tail lights on different cars](preview.png)
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
-**New: [Lamp Builder](lamp-builder/README.md).** Draw your own lamps in 3D and get them as a widget file.
+**New in 16.6:** Z Style, BMW Style and Celica Classic lamps, exact fit on lowered cars, Alt+G fixed, a much stronger [Lamp Builder](lamp-builder/README.md). [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
+
+![Z Style on the 350Z, in the game](my-lamps.jpg)
 
 ## Install
 1. Download `neon-optics.html`. If it opens as a page, press Ctrl+S to save it.
@@ -21,7 +23,7 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 ![Pack menu](menu.png)
 
 1. Drive in the city and press **Alt+L**. The packs are shown live on your car.
-2. Pick a section: **Aggressive** (new) or **Neon tubes** (the earlier designs).
+2. Pick a section: **My lamps** (sets from the Lamp Builder, shown on the cars they were drawn for), **Aggressive** or **Neon tubes** (the earlier designs).
 3. Choose what to change: **Front + rear**, **Front** or **Rear**. The two ends can wear different packs.
 4. Want neon letters in the grille? Type up to 14 characters in **Grille text**.
 5. Press **Install** to keep it or **Cancel** to go back. The choice is saved for this car.
@@ -60,6 +62,8 @@ Open the widget's settings in the game.
 | Motion sync | If the lamps trail behind the car or run ahead of it |
 
 ## The packs
+**My lamps:** Z Style (Celica, 350Z, Skyline; front and rear), BMW Style and BMW Style 2 (350Z, front), Celica Classic and Celica Classic 2 (Celica, front).
+
 **Aggressive:** Signature (its own mix for every car), X-Ray, Claw, Trident, Bracket, Hexa, Apex, Slash.
 
 **Neon tubes:** Dual Projector, Tri Projector, Double L, Neon S, Blade, Angel Eyes, Matrix, Bolt, Hex.
@@ -87,7 +91,8 @@ The **Lamp Builder** is a small program for your computer. You place neon tubes,
 - **Place by hand with Alt+P:** headlights on the 240SX, Corolla, Hummer and Sentra. The new packs are not made for them, so they show Neon S or another older design.
 - **No rear lamps yet:** Corolla, Eclipse, Hummer and Mustang GT.
 - **RX-7:** the front lamps are made for the custom headlights that sit flush in the hood (any of them), not for the stock pop-ups, which stick out through the lamp.
-- The pictures here are renders of the widget on a car body, not screenshots from the game.
+- **Lowered cars:** the lamps follow the ride height from Body Shop → Stance.
+- The Z Style picture is a screenshot from the game. The other lamp pictures are renders of the widget on a car body.
 - Only you see the lamps on your car. Players who install the widget see them on their own cars.
 - Buildings do not hide the lamps: the game does not tell widgets where they are.
 - **First start can take a few seconds** while the lamps are prepared for your graphics card; the site shows "preparing the lamps". If it still says "Not responding", press **Restart**, and if that does not help, send the text from **Log → Copy log** in a GitHub issue.

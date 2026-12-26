@@ -8,6 +8,8 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 
 **New in 16.6:** Z Style, BMW Style and Celica Classic lamps, exact fit on lowered cars, Alt+G fixed, a much stronger [Lamp Builder](lamp-builder/README.md). [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
 
+![Z Style on the Celica, in the game](celica.jpg)
+
 ![Z Style on the 350Z, in the game](my-lamps.jpg)
 
 ## Install

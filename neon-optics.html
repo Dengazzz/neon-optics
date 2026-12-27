@@ -8,7 +8,7 @@
   "manifestVersion": 1,
   "id": "local.neon-optics",
   "name": "Neon Optics",
-  "version": "16.8.0",
+  "version": "16.8.1",
   "description": "Aggressive 3D headlights and tail lights: 17 packs, shaped for every car, with a pack menu, rainbow flow and infinity rings.",
   "games": [
     "ug2"
@@ -767,7 +767,7 @@
   let host = { ...api.settings }, own = {}; try { own = JSON.parse(api.getKV('tune') || '{}') || {}; } catch { own = {}; } // chosen in the menu inside the game, on top of the game's own list
   for (const k of Object.keys(own)) if (typeof own[k] !== typeof host[k]) delete own[k];
   let cfg = { ...host, ...own };
-  let drlOn = true, strobeOn = true, remote = false, dayOnly = false, tailJson = 'null';
+  let drlOn = true, strobeOn = true, remote = false, dayOnly = false, tailJson = 'null', headAt = 0, tailAt = 0; const AGAIN = 700; // ms: the site may forget our looks, so they are repeated
   let car = null, carId = '';
   let lastView = null, viewAt = -1e9; // the last usable camera and when it came
   let turnSide = '', turnStart = 0, headJson = 'null';
@@ -858,13 +858,13 @@
 
   // The game's own turn signal shines around our lamp: silence it while ours is blinking.
   // Should the game then report "no signal", its answer depends on our order, and we never do it again.
-  const mute = { on: false, at: 0, off: false };
+  const mute = { on: false, at: 0, sent: 0, odd: 0, off: false };
   function muteSignals() {
     const s = (car && car.signals) || {}, active = Boolean(s.left || s.right || s.hazards), now = performance.now();
-    if (mute.on && !active && now - mute.at < 350) mute.off = true;
-    const want = active && !mute.off && cfg.mute !== false && Boolean(shown && shownRear && G) && cfg.drl && drlOn && !setup.open;
-    if (want === mute.on) return;
-    mute.on = want; mute.at = now; api.carLooks.set('self', { signals: want ? 'off' : null });
+    if (mute.on && !active) { mute.odd = now - mute.at < 350 ? mute.odd + 1 : 0; if (mute.odd > 2) mute.off = true; }
+    const want = active && !mute.off && cfg.mute !== false && Boolean(shown && shownRear && G) && cfg.drl && drlOn && !(setup.open && setup.mode === 'mark');
+    if (want === mute.on && (!want || now - mute.sent < AGAIN)) return;
+    if (want !== mute.on) mute.at = now; mute.on = want; mute.sent = now; api.carLooks.set('self', { signals: want ? 'off' : null });
   }
 
   function sendHeadlights(s) {
@@ -879,9 +879,9 @@
       };
     }
     if (dayOnly && !(s.lit && cfg.road) && cfg.drl && drlOn && shown && G && !setup.open) head = { mode: 'off' }; // running lights only: the game's lamps stay dark
-    const tail = cfg.stockTail !== true && cfg.drl && drlOn && shownRear && G && !(setup.open && setup.mode === 'mark') ? { color: [1, 1, 1], brake: 'off', ...(shownRear.bare ? {} : { reverse: 'off' }) } : null, tj = JSON.stringify(tail); if (tj !== tailJson) { tailJson = tj; api.carLooks.set('self', { taillights: tail }); }
+    const tail = cfg.stockTail !== true && cfg.drl && drlOn && shownRear && G && !(setup.open && setup.mode === 'mark') ? { color: [1, 1, 1], brake: 'off', ...(shownRear.bare ? {} : { reverse: 'off' }) } : null, tj = JSON.stringify(tail); if (tj !== tailJson || tail && performance.now() - tailAt > AGAIN) { tailJson = tj; tailAt = performance.now(); api.carLooks.set('self', { taillights: tail }); }
     const json = JSON.stringify(head);
-    if (json === headJson) return;
+    if (json === headJson && (!head || performance.now() - headAt < AGAIN)) return; headAt = performance.now();
     headJson = json;
     api.carLooks.set('self', { headlights: head });
   }

@@ -117,6 +117,16 @@ def patched():
     # chamfers turned away from the eye do not shine: otherwise a dotted line runs along the edges
     s = swap(s, "int m=int(vM+.5);vec3 v=normalize(uEye-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;", "int m=int(vM+.5);vec3 v=normalize(uEye-vP),n=normalize(vN);float turned=m==40||m==41?smoothstep(.04,.30,dot(n,v)):1.;if(dot(n,v)<0.)n=-n;")
     s = swap(s, " // a curved or patterned surface inside one pixel gets rougher instead of glittering\n", " f0*=turned;rough=mix(1.,rough,turned);occ*=mix(.1,1.,turned);add*=turned;\n // a curved or patterned surface inside one pixel gets rougher instead of glittering\n")
+
+
+    s = swap(s, "tailJson = 'null';", "tailJson = 'null', headAt = 0, tailAt = 0; const AGAIN = 700; // ms: the site may forget our looks, so they are repeated")
+    s = swap(s, "if (json === headJson) return;", "if (json === headJson && (!head || performance.now() - headAt < AGAIN)) return; headAt = performance.now();")
+    s = swap(s, "if (tj !== tailJson) { tailJson = tj;", "if (tj !== tailJson || tail && performance.now() - tailAt > AGAIN) { tailJson = tj; tailAt = performance.now();")
+
+    s = swap(s, "const mute = { on: false, at: 0, off: false };", "const mute = { on: false, at: 0, sent: 0, odd: 0, off: false };")
+    s = swap(s, "if (mute.on && !active && now - mute.at < 350) mute.off = true;", "if (mute.on && !active) { mute.odd = now - mute.at < 350 ? mute.odd + 1 : 0; if (mute.odd > 2) mute.off = true; }")
+    s = swap(s, "&& Boolean(shown && shownRear && G) && cfg.drl && drlOn && !setup.open;", "&& Boolean(shown && shownRear && G) && cfg.drl && drlOn && !(setup.open && setup.mode === 'mark');")
+    s = swap(s, "    if (want === mute.on) return;\n    mute.on = want; mute.at = now;", "    if (want === mute.on && (!want || now - mute.sent < AGAIN)) return;\n    if (want !== mute.on) mute.at = now; mute.on = want; mute.sent = now;")
     s = keys(s)
     s = assembled(s)
     s = detail(s)

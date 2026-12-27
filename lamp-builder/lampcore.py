@@ -153,8 +153,13 @@ def smooth_regions(L, Z, tol=.04, small=40):
     return out
 
 
+try: ZONES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extras.json'), encoding='utf8'))
+except OSError: ZONES = {}
+for _k, _z in ZONES.items(): a.FL[_z['end']][_k] = _z['shell']
+
+
 def cars():
-    return {s: sorted(a.FL[s]) for s in 'FR'}
+    return {s: sorted(c for c in a.FL[s] if '.' not in c) for s in 'FR'}
 
 
 assembly.soften, assembly.lampa_region = soften, region
@@ -287,7 +292,7 @@ def build(side, car, parts, opts=None):
     for p, t in extra: say(p, t)
     if real is None:
         for p in parts:
-            if p['type'] in ('tray', 'wall'): say(p, 'A tray and a wall exist only in the “Separate parts” housing')
+            if p['type'] in ('tray', 'wall', 'slats', 'glow'): say(p, 'Trays, walls, ribs and light panels exist only in the "Separate parts" housing')
     halos = {}; cuts9 = []
     if not ds:  # light rings of the lenses: ordinary light guides, but they sit in the shroud of their lens
         for i, (p, r) in enumerate(zip(lenses, assembly.barrels(lenses, L))):
@@ -506,7 +511,7 @@ if __name__ == '__main__':  # check: every ready lamp must survive being turned 
     import time
     A = json.load(open(os.path.join(DEV, 'aero.json'))); bad = 0; part, of = (int(x) for x in (sys.argv[1:3] or (0, 1)))
     for s in 'FR':
-        for c in list(a.FL[s])[part::of]:
+        for c in [c for c in a.FL[s] if '.' not in c][part::of]:
             t = time.time(); E, w = build(s, c, parts_of(A['sign'][s][c])); t = time.time() - t; Z = A['sign'][s][c]
             same = [len(E[k]) == len(Z[k]) for k in ('g', 'eye', 'inf')]; ok = all(same) and (all(E['p']) or 'open' in E or 're' in E and E['p'][0] and E['p'][2]); bad += not ok
             print(s, c, '%.2fs' % t, 'ok' if ok else 'BAD', 're' if 're' in E else '--', [len(x) for x in E['p']], [len(x) for x in Z['p']], [x['text'] for x in w])

@@ -12,7 +12,7 @@ def busy():
     with socket.socket() as s: s.settimeout(.4); return s.connect_ex(('127.0.0.1', PORT)) == 0
 
 
-VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'cutglass.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py', 'cache.py', 'layering.py'))
+VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'cutglass.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py', 'cache.py', 'layering.py', 'ingame.py', 'ingame.js', 'fogs.json', 'extras.js', 'extras.json', 'plates.py', 'glass.py'))
 
 
 def older():
@@ -44,14 +44,16 @@ TITLE = {'240SX': 'Nissan 240SX', '3000GT': 'Mitsubishi 3000GT', '350Z': 'Nissan
 
 
 def cars(q):
-    C = lampcore.cars(); return {'cars': [{'id': c, 'name': TITLE.get(c, c), 'F': c in C['F'], 'R': c in C['R']} for c in sorted({*C['F'], *C['R']}, key=lambda c: TITLE.get(c, c))], 'packs': PACKS}
+    C = lampcore.cars(); return {'cars': [{'id': c, 'name': TITLE.get(c, c), 'F': c in C['F'], 'R': c in C['R'], 'zones': [{'id': k, 'side': z['end'], 'name': z['title'], 'kind': z['kind']} for k, z in lampcore.ZONES.items() if k.split('.')[0] == c]} for c in sorted({*C['F'], *C['R']}, key=lambda c: TITLE.get(c, c))], 'packs': {**PACKS, 'dop': 'Standard'}}
 
 
 def lamp(q):
     s, c = q['side'], q['car']; P, W = lampcore.outline(s, c); L = lampcore.base(s, c); ds = lampcore.discs(s, c); return {'n': float(L.n), 'h': float(L.h), 'T': float(L.T), 'mm': round(W * 1000), 'outline': P.round(2).tolist(), 'discs': [[*map(float, d[0]), float(d[1])] for d in ds] if ds else None, 'inner': None if ds else lampcore.edge_ring(s, c, 6)}
 
 
-def template(q): return {'parts': lampcore.parts_of(AERO[q['pack']][q['side']][q['car']])}
+def template(q):
+    if q['pack'] == 'dop': z = lampcore.ZONES[q['car']]; return {'parts': z['parts'], 'opts': z['opts']}
+    return {'parts': lampcore.parts_of(AERO[q['pack']][q['side']][q['car']])}
 
 
 def scheme(q):
@@ -62,7 +64,10 @@ def layers(q):
     with lock: return layering.layers(q['side'], q['car'], q['parts'], q.get('opts'))
 
 
-def thumbs(q): return {k: {x: AERO[k][q['side']][q['car']][x] for x in ('g', 'eye', 'inf', 'n')} for k in PACKS if q['car'] in AERO[k][q['side']]}
+def title(c): return TITLE.get(c.split('.')[0], c) + (', ' + lampcore.ZONES[c]['title'].lower() if c in lampcore.ZONES else '')
+def thumbs(q):
+    if q['car'] in lampcore.ZONES: Z = lampcore.ZONES[q['car']]['Z']; return {'dop': {x: Z.get(x) or [] for x in ('g', 'eye', 'inf', 'n')}}
+    return {k: {x: AERO[k][q['side']][q['car']][x] for x in ('g', 'eye', 'inf', 'n')} for k in PACKS if q['car'] in AERO[k][q['side']]}
 
 
 def build(q):
@@ -125,9 +130,9 @@ def game(q):
         T = [(*key.split(':'), v['parts'], v.get('opts')) for key, v in d.get('lamps', {}).items() if v.get('parts')]
         with lock: R = cache.many(T)
         for (s, c, *_), (E, w) in zip(T, R):
-            Z[s][c] = E; warn += [n + ' / ' + TITLE.get(c, c) + ': ' + x['text'] for x in w]
+            Z[s][c] = E; warn += [n + ' / ' + title(c) + ': ' + x['text'] for x in w]
         if Z['F'] or Z['R']: mine[k] = Z; names[k] = n
-        if n == now and k in mine: live = {'id': k, 'front': sorted(Z['F']), 'rear': sorted(Z['R']), 'cars': sorted({*Z['F'], *Z['R']}), 'stamp': str(q.get('stamp') or int(time.time()))}
+        if n == now and k in mine: live = {'id': k, 'front': [c for c in sorted(Z['F']) if '.' not in c], 'rear': [c for c in sorted(Z['R']) if '.' not in c], 'cars': sorted(c for c in {*Z['F'], *Z['R']} if '.' not in c), 'stamp': str(q.get('stamp') or int(time.time()))}
     if not mine: raise ValueError('There are no lamps in the set yet')
     h = widget.game(mine, names, live, int(time.time() // 60) % 100000); p = os.path.join(OUT, 'neon-optics-my-lamps.html'); t = p + '.tmp'; open(t, 'w', encoding='utf8').write(h); os.replace(t, p)
     return {'file': p, 'kb': len(h.encode()) // 1024, 'packs': names, 'warn': warn}
@@ -152,7 +157,7 @@ class Page(http.server.BaseHTTPRequestHandler):
         seen[0] = time.time(); u = urllib.parse.unquote(urllib.parse.urlparse(s.path).path)
         if not s.ok(): return s.send(403, {'error': 'no'})
         if u == '/engine':
-            m = max(os.path.getmtime(f) for f in (widget.SRC, widget.__file__))
+            m = max(os.path.getmtime(f) for f in (widget.SRC, widget.__file__, *(os.path.join(HERE, x) for x in ('ingame.py', 'ingame.js', 'extras.js', 'extras.json', 'fogs.json', 'plates.py', 'glass.py', 'projector.py', 'assembly.js'))))
             if ENG[0] != m: ENG[:] = [m, widget.engine().encode()]
             return s.send(200, ENG[1], 'text/html')
         if u.startswith('/api/body/'): c = u[10:]; f = os.path.join(lampcore.DEV, 'body_%s.json' % c); ok = c in TITLE and os.path.exists(f); return s.send(200 if ok else 404, open(f, 'rb').read() if ok else {'error': 'no car body'})

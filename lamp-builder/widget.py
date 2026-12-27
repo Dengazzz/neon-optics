@@ -3,7 +3,7 @@ import base64, json, os, re, zlib
 from lampcore import DEV
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(DEV, 'neon-optics-base.html')
-import projector
+import projector, ingame, plates, glass
 
 
 def swap(s, old, new, n=1):
@@ -55,6 +55,7 @@ def patched():
     s = swap(s, "Math.max(0, pn[e][1]))), r.s, z > 8", "Math.max(0, pn[e][1]))), r.s + look * 2, z > 8"); s = swap(s, "side(t[0] * o, t[1] * o), r.s, z > 8", "side(t[0] * o, t[1] * o), r.s + look * 2, z > 8")
     s = swap(s, "c = at(c2, base - 13 * u), ang", "zE = (Z.ez ? Z.ez[i] : 0) + 13, c = at(c2, base - zE * u), ang"); s = swap(s, "t: base - 13 * u, c, outer", "t: base - zE * u, c, outer")
     s = swap(s, "kind = last === 0 ? M.bi : i === last ? M.low : M.high;", "kind = Z.er && Z.er[i] ? [0, M.low, M.high, M.bi][Z.er[i]] : last === 0 ? M.bi : i === last ? M.low : M.high;")
+    s = swap(s, "Math.max(g0 - g1, .0015), -.12, .12)", "Math.max(g0 - g1, .0015), -ST9, ST9)"); s = swap(s, "    const hit = solid ? (q) =>", "    const ST9 = f.k < .09 ? .02 / f.k : .12, hit = solid ? (q) =>"); s = swap(s, ": Math.min(flatT(q) - drop, over(q))) - 9 * u - d * u;", ": Math.min(flatT(q) - drop, over(q))) - (f.k < .09 ? 4 : 9) * u - d * u;")
     s = swap(s, "    return { spots, map, T };\n", "    if (!spots.length) spots.push(P3([Z.n / 2, (Z.h || 40) / 2], 400)); // an empty housing without a single tube\n    return { spots, map, T };\n")
 
     b9 = open(os.path.join(HERE, 'assembly.js'), encoding='utf8').read(); b9 = b9[b9.index("      // a lens with a cut brow"):]; b9 = b9[:b9.index("return l; };\n") + 13]
@@ -119,8 +120,8 @@ def patched():
     s = keys(s)
     s = assembled(s)
     s = detail(s)
-    s = projector.lens(s, swap); s = rear_parts(s)
-    return quick(s)
+    s = projector.lens(s, swap); s = plates.parts(s, swap); s = glass.glass(s, swap); s = plates.rear(s, swap, pack, UNPACK); s = rear_parts(s)
+    return ingame.ingame(quick(s), swap, UNPACK)
 
 
 def rear_parts(s):
@@ -254,7 +255,7 @@ def detail(s):
     s = swap(s, "put2([P3(inn[i], d), P3(inn[j], d), pb, pa], [bev(na), bev(nb), bev(nb), bev(na)], em, [[...inn[i]], [...inn[j]], [...r[j]], [...r[i]]]);", "const BN = PK > 1.2 ? 4 : 1; if (BN === 1) put2([P3(inn[i], d), P3(inn[j], d), pb, pa], [bev(na), bev(nb), bev(nb), bev(na)], em, [[...inn[i]], [...inn[j]], [...r[j]], [...r[i]]]); else for (let e = 0; e < BN; e++) { const at2 = (o, t) => { const x = Math.sin(t * Math.PI / 2), y = 1 - Math.cos(t * Math.PI / 2), q = [inn[o][0] + (r[o][0] - inn[o][0]) * x, inn[o][1] + (r[o][1] - inn[o][1]) * x]; return [P3(q, d + edge * y), q]; }, nn = (v, t) => unitVector(along(side(-v[0] * Math.sin(t * Math.PI / 2), -v[1] * Math.sin(t * Math.PI / 2)), F, Math.cos(t * Math.PI / 2) + .02)), t0 = e / BN, t1 = (e + 1) / BN, a0 = at2(i, t0), a1 = at2(j, t0), b1 = at2(j, t1), b0 = at2(i, t1); put2([a0[0], a1[0], b1[0], b0[0]], [nn(na, t0), nn(nb, t0), nn(nb, t1), nn(na, t1)], em, [a0[1], a1[1], b1[1], b0[1]]); }")
     s = swap(s, "const pad = 12, W = 768,", "const pad = 12, W = [768, 1152, 1536][poly() > 2 ? 2 : poly() > 1.2 ? 1 : 0],")
     s = swap(s, "z1 = P4.map((p) => P3(p, 7)), z2 = IN.map((p) => P3(p, 4.4))", "rz = (Z.re && Z.re.rv) || 7, z1 = P4.map((p) => P3(p, rz)), z2 = IN.map((p) => P3(p, rz - 2.6))")
-    s = s.replace("'Neon Optics 16.3: '", "'Neon Optics 16.6: '")
+    s = s.replace("'Neon Optics 16.3: '", "'Neon Optics 16.8: '")
     return s
 
 
@@ -294,7 +295,7 @@ def fill(s, mine, names, live=None, small=False):
 
 def game(mine, names, live, stamp):
     """The finished widget file: the same settings and the same installation as the normal Neon Optics, plus your own lamps."""
-    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.6.%d' % stamp
+    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.8.%d' % stamp
     st = next(x for x in M['settings'] if x['key'] == 'style'); room = 32 - len(st['options'])
     st['options'] = [{'value': k, 'label': ('My lamps: ' + n)[:48]} for k, n in list(names.items())[:room]] + st['options']
     for x in M['settings']:
@@ -308,7 +309,7 @@ def game(mine, names, live, stamp):
 SHORT = {'style': 'All packs, front and rear separately: Alt+L or your own key under Shortcuts. For this car only.', 'lights': 'Alt+G or your own key switches it. Running lights only: the game lamps and the road go dark.', 'grille': 'Neon letters in the grille, up to 14. Also in Alt+L. To move them: Alt+P, then the first button.'}
 
 
-HOOK = '''window.W={guard,PLAN,STYLES,built,show,set:(o)=>{cfg={...cfg,...o}},loadCar,showRear,get shown(){return shown},get rear(){return shownRear},get ready(){return Boolean(G)},LIBRARY,REAR,finish(){glNow()},carNow(){if(carTimer){clearTimeout(carTimer);carTimer=0;loadCar();}},showBoth(){if(rearDue)showRear();}};'''
+HOOK = '''window.W={guard,PLAN,STYLES,built,show,set:(o)=>{cfg={...cfg,...o}},loadCar,showRear,get shown(){return shown},get rear(){return shownRear},paint(p){paint9=p},fog(o){Object.assign(fog,{on:true,mode:'on'},o);fogDue=true},get fogs(){return fogs},more(id,style,soft){const s=JSON.stringify([id,style,carId]);if(soft&&s===this.m9)return;this.m9=s;more={};for(const k of moreOf())more[k]={...MORE0,pick:k===id?style:'off'};extraDue=true},normal(id){return frameOf(FLEET[MORE[id].end][id].edge).n},get extras(){return extras},FLEET,get ready(){return Boolean(G)},LIBRARY,REAR,finish(){glNow()},carNow(){if(carTimer){clearTimeout(carTimer);carTimer=0;loadCar();}},showBoth(){if(rearDue)showRear();}};'''
 
 
 def engine():

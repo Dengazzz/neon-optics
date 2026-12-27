@@ -26,7 +26,7 @@ python add_cars.py "C:\Games\Need for Speed Underground 2"
 Then reload the page. Without this step everything works, the lamp is just shown without a car. Please do not share the `body_*.json` files it makes.
 
 ## Make a lamp
-1. Choose the car and **Front** or **Rear** at the top.
+1. Choose the car and **Front** or **Rear** at the top. The **Lamp** list next to it has the extra lamps of that car: fog lamps, grille lamps, side markers, repeaters.
 2. Choose how to start: **Ready base layout**, one of the eight ready packs, **From a photo**, or a blank sheet.
 3. Pick a part on the left and draw it right on the lamp. Drag a part to move it. The **blue arrow** pulls it towards the glass or deeper.
 4. The properties of the selected part are on the right: thickness, depth, colour inside the lens, light ring, soft or hard corners.
@@ -35,6 +35,8 @@ Then reload the page. Without this step everything works, the lamp is just shown
 6. **Bend a line** (F) bends any tube, wall or plate edge. **Sort into layers** puts the running light on top, the mask in the middle and the lenses deep.
 
 Five ready sets are included as examples: Z Style, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
+
+Extra lamps go into the game with the rest of the set: **Alt+L → Extra lamps**.
 
 **Updating?** Unpack the new version into a new folder and copy your `projects` folder over.
 
@@ -58,6 +60,10 @@ The file has all the normal Neon Optics packs plus your lamps.
 | Reverse light | Reverse lights, as many as you like |
 | LED tray | Turn signal cells in a tray of any shape |
 | Wall | Keeps light out of the next part of the lamp |
+| Light panel | A solid shape that glows over its whole surface, not a tube. **Chevrons ×3** adds three at once |
+| Ribs | Straight ribs inside any outline. Move the outline and they fit themselves |
+| Glass (housing) | Amber, red, frosted or bright chrome insert. Amber lights up with the turn signal, red with the brake light |
+| Fluted lens | Lens with a fluted collar and a frosted or glowing C arc |
 | Mach1 | Glowing badge |
 
 On the Skyline rear only the rings change: the body stays stock.

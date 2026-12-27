@@ -6,7 +6,7 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
-**New in 16.6:** Z Style, BMW Style and Celica Classic lamps, exact fit on lowered cars, Alt+G fixed, a much stronger [Lamp Builder](lamp-builder/README.md). [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
+**New in 16.8:** fog lamps, extra lamps in the grille, fenders and bumpers, a new menu at the side with every setting in it, glass that reflects the street, and new parts in the [Lamp Builder](lamp-builder/README.md). [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
 
 ![Z Style on the Celica, in the game](celica.jpg)
 
@@ -21,14 +21,26 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 
 ## How to use
 
-### Choose a pack: Alt+L
-![Pack menu](menu.png)
+### The menu: Alt+L
+![The menu in the game](menu.png)
 
-1. Drive in the city and press **Alt+L**. The packs are shown live on your car.
+The menu opens as a narrow column on the left, so the car stays in sight. All settings are in its tabs: **Lamps, Extra lamps, Fog lamps, Light, Colours, Strobes, More**. It works in Photo mode too.
+
+1. Press **Alt+L** and stay on the **Lamps** tab. The packs are shown live on your car.
 2. Pick a section: **My lamps** (sets from the Lamp Builder, shown on the cars they were drawn for), **Aggressive** or **Neon tubes** (the earlier designs).
 3. Choose what to change: **Front + rear**, **Front** or **Rear**. The two ends can wear different packs.
 4. Want neon letters in the grille? Type up to 14 characters in **Grille text**.
 5. Press **Install** to keep it or **Cancel** to go back. The choice is saved for this car.
+
+### Extra lamps
+The small lamps the car has from the factory: in the grille, in the bumper, on the fenders. There are 57 of them on 25 cars. Open the **Extra lamps** tab, switch on the ones you want or press **All on**, then move them or change their size. If another bumper has no place for a lamp, switch it off.
+
+### Fog lamps: Alt+O
+1. Look at the front bumper, open the **Fog lamps** tab and switch them on.
+2. Choose one of seven designs and drag the lamp with the mouse. The wheel changes its size, the other side is mirrored.
+3. Set when they shine, their colours, brightness and angle. **Alt+O** switches them on and off while driving.
+
+The fog lamps glow but do not light the road: the game does not let widgets do that.
 
 ### Fit the lamps: Alt+P
 1. Open Photo mode in the city, press **Alt+P**, then **Adjust lamps**.
@@ -42,14 +54,15 @@ Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfs
 ### Hotkeys
 | Key | Action |
 |---|---|
-| Alt+L | Pack menu |
+| Alt+L | Menu: lamps and all settings |
+| Alt+O | Fog lamps on / off |
 | Alt+P | Fit lamps and grille text |
 | Alt+G | Running lights only / headlights |
 | Alt+H | Lamps on / off |
 | Alt+J | Strobes on / off |
 
 ### Settings worth trying
-Open the widget's settings in the game.
+They are in the tabs of the Alt+L menu and also in the widget's settings.
 
 | Setting | What it does |
 |---|---|
@@ -89,12 +102,12 @@ The **Lamp Builder** is a small program for your computer. You place neon tubes,
 [⬇ Download lamp-builder.zip](https://github.com/Dengazzz/neon-optics/releases/latest/download/lamp-builder.zip) · [How to use it](lamp-builder/README.md)
 
 ## Good to know
-- Front lamps are placed automatically on 25 cars, rear lamps on 25 cars.
+- Front lamps are placed automatically on 25 cars, rear lamps on 27 cars.
 - **Place by hand with Alt+P:** headlights on the 240SX, Corolla, Hummer and Sentra. The new packs are not made for them, so they show Neon S or another older design.
-- **No rear lamps yet:** Corolla, Eclipse, Hummer and Mustang GT.
+- **No rear lamps yet:** Corolla and Hummer.
 - **RX-7:** the front lamps are made for the custom headlights that sit flush in the hood (any of them), not for the stock pop-ups, which stick out through the lamp.
 - **Lowered cars:** the lamps follow the ride height from Body Shop → Stance.
-- The Z Style picture is a screenshot from the game. The other lamp pictures are renders of the widget on a car body.
+- The Z Style and menu pictures are screenshots from the game. The other lamp pictures are renders of the widget on a car body.
 - Only you see the lamps on your car. Players who install the widget see them on their own cars.
 - Buildings do not hide the lamps: the game does not tell widgets where they are.
 - **First start can take a few seconds** while the lamps are prepared for your graphics card; the site shows "preparing the lamps". If it still says "Not responding", press **Restart**, and if that does not help, send the text from **Log → Copy log** in a GitHub issue.

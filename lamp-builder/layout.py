@@ -13,9 +13,9 @@ def frontpoly(x):
     c,u,v,n=frame(np.array(x['edge'])); R=np.array(x['rim'])/1000; d=x['dome']; mon=[(i,j) for i in range(d['n']+1) for j in range(d['n']+1-i)]; z=sum(w/1000*(R[:,0]/.33)**i*(R[:,1]/.33)**j for w,(i,j) in zip(d['w'],mon)); L=np.c_[R,z]
     ax=lambda i:np.array([u[i],v[i],n[i]]); F=ax(0)
     for _ in range(40):
-        if F[2]>=.42: break
+        if F[2]>=(.985 if x.get('flat') else .42): break
         F=un(F+np.array([0,0,.05]))
-    B=un(ax(2)-F*(ax(2)@F)); a=ax(1); a=a-F*(a@F); A=un(a-B*(a@B)); q=np.c_[L@A,L@B]; lo,hi=q.min(0),q.max(0); w=hi[0]-lo[0]; return (q-lo)/w*min(160,w/.0022),w
+    B=un(ax(2)-F*(ax(2)@F)); a=ax(1); a=a-F*(a@F); A=un(a-B*(a@B)) if not x.get('flat') else np.cross(B,F)*np.sign(np.linalg.det(np.c_[u,v,n])); q=np.c_[L@A,L@B]; lo,hi=q.min(0),q.max(0); w=hi[0]-lo[0]; return (q-lo)/w*min(160,w/.0022),w
 def sd(P,q):
     a=P; b=np.roll(a,-1,0); d=b-a; t=np.clip(((q[:,None]-a)*d).sum(2)/((d*d).sum(1)+1e-12),0,1); m=np.linalg.norm(q[:,None]-a-d*t[...,None],axis=2).min(1); ins=np.zeros(len(q),bool)
     for i in range(len(a)):

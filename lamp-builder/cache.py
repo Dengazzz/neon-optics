@@ -2,7 +2,7 @@
 import hashlib, json, multiprocessing, os
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); DIR = os.path.join(HERE, 'cache')
-CODE = hashlib.sha1(b''.join(open(os.path.join(HERE, f), 'rb').read() for f in ('lampcore.py', 'frames.py', 'assembly.py', 'projector.py'))).hexdigest()
+CODE = hashlib.sha1(b''.join(open(os.path.join(HERE, f), 'rb').read() for f in ('lampcore.py', 'frames.py', 'assembly.py', 'projector.py', 'extras.json'))).hexdigest()
 
 
 def name(t): return os.path.join(DIR, hashlib.sha1((CODE + json.dumps(t, sort_keys=True, ensure_ascii=False)).encode()).hexdigest() + '.json')

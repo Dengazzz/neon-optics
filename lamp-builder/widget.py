@@ -131,7 +131,8 @@ def patched():
     s = assembled(s)
     s = detail(s)
     s = projector.lens(s, swap); s = plates.parts(s, swap); s = glass.glass(s, swap); s = plates.rear(s, swap, pack, UNPACK); s = rear_parts(s)
-    return ingame.ingame(quick(s), swap, UNPACK)
+    import finishes, blades, rectlens; s = rectlens.apply(blades.apply(finishes.apply(s, swap), swap), swap)
+    return drivein(offline(ingame.ingame(quick(s), swap, UNPACK)))
 
 
 def rear_parts(s):
@@ -303,9 +304,47 @@ def fill(s, mine, names, live=None, small=False):
     return s
 
 
+def offline(s):
+    """"""
+    for a, b in (
+        ('headAt = 0, tailAt = 0; const AGAIN',
+         "headAt = 0, tailAt = 0, seen = false, seenAt = -1e9, held = 1, net = ''; const AGAIN"),
+        ('    const json = JSON.stringify(head);\n',
+         "    if (seen && ours && !dayOnly && held > 0) head = { mode: 'off' }; // the camera sees the front: the game's own lamps go out completely, ours keep shining\n    const json = JSON.stringify(head);\n"),
+        ('  let turnLit = false, litStart = 0;\n',
+         '  // Dimmed to 5 % the game\'s own lamps can still show their ring (Look Back, or after the online session has ended), so seen from the front they are off.\n  // From behind they stay on, because only they light the road. Photo mode keeps the light on the road too.\n  function lookAt(v) {\n    const back = Boolean(v.state.lookBack || car.state.lookBack);\n    setSeen(!filming(v.state) && (back || !HIDDEN_CAMERAS.has(v.camera) && cameraInCar(v)[0] > (seen ? -1.6 : -1.2))); // a pure side view counts too, the views from inside the car do not\n  }\n  function setSeen(x) { if (seen && !x) seenAt = performance.now(); seen = x; }\n  // While we hold the game\'s lamps off it reports "lights 0": our lamps must not go out with them\n  function lit9(c) {\n    const off = headJson === \'{"mode":"off"}\' && !dayOnly;\n    if (off || !dayOnly && performance.now() - seenAt < 600) { if (c.lights > 0) held = c.lights; return c.lights === 0 && held > 0 ? { ...c, lights: held } : c; }\n    held = c.lights === undefined ? 1 : c.lights; return c;\n  }\n  // Going online or offline, another world, another car: everything is said to the game anew\n  function anew(c) {\n    const st = c.state || {}, k = [st.network, st.world, st.roam, st.race, c.map, c.carModel, c.carKey].join(); if (k === net) return;\n    if (net) { headJson = tailJson = \'\'; mute.on = mute.off = false; mute.odd = 0; mute.sent = 0; api.carLooks.clear?.(\'self\'); } net = k;\n  }\n\n  let turnLit = false, litStart = 0;\n'),
+        ('    steerLight(now); sendHeadlights(strobe);\n',
+         '    lookAt(v); steerLight(now); sendHeadlights(strobe);\n'),
+        ('    car = c;\n    const id =',
+         '    anew(c); car = c = lit9(c);\n    const id ='),
+        ('{ hideGL(); restLight(); editorLayer(false); sendHeadlights(NONE); }\n  });',
+         '{ setSeen(false); hideGL(); restLight(); editorLayer(false); sendHeadlights(NONE); }\n  });'),
+        ('covered(car.state)))) { hideGL();',
+         'covered(car.state)))) { setSeen(false); hideGL();'),
+    ): s = swap(s, a, b)
+    return s
+
+
+def drivein(s):
+    """"""
+    for a, b in (
+        ("  listen('view', (v) => {\n",
+         '  // Driving into the garage or a shop the game shows the car with its own camera ("other"), and a menu may already count as open while the car still rolls in\n  const roll = { p: null, at: -1e9 };\n  function rolling(v) {\n    const p = v.carWorld && v.carWorld.slice(12, 15), now = performance.now(); if (!p) return false;\n    const d = roll.p ? Math.hypot(...sub(p, roll.p)) : 0; if (!roll.p || d > .002) roll.p = p; if (d > .002 && d < 5) roll.at = now;\n    return now - roll.at < 300;\n  }\n  const arriving = (v) => { const go = rolling(v), a = v.state, b = (car && car.state) || {}; return go && Boolean(a.world && a.roam && !a.finished && !b.finished && !a.paused) && !/map/i.test(car && car.screen || \'\'); };\n  function hiddenView(v) { // "other" is hidden only when it looks out of the car itself\n    if (v.camera !== \'other\') return HIDDEN_CAMERAS.has(v.camera);\n    if (v.state.replay) return false; const e = cameraInCar(v); return Math.abs(e[0]) < 2.6 && Math.abs(e[1]) < 1.2 && e[2] < 1.7;\n  }\n  listen(\'view\', (v) => {\n    const come = arriving(v);\n'),
+        ('if (car && !setup.open && (!filming(v.state) && (covered(v.state)',
+         'if (car && !setup.open && !come && (!filming(v.state) && (covered(v.state)'),
+        ('strobe = car.state.menu ? NONE',
+         "strobe = car.state.menu || come && v.camera === 'other' ? NONE"),
+        ("(!drawing || HIDDEN_CAMERAS.has(v.camera) && !(v.camera === 'other' && v.state.replay))",
+         '(!drawing || hiddenView(v))'),
+        ('(back || !HIDDEN_CAMERAS.has(v.camera) && cameraInCar(v)[0]',
+         '(back || !hiddenView(v) && cameraInCar(v)[0]'),
+    ): s = swap(s, a, b)
+    return s
+
+
 def game(mine, names, live, stamp):
     """The finished widget file: the same settings and the same installation as the normal Neon Optics, plus your own lamps."""
-    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.8.%d' % stamp
+    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.9.%d' % stamp
     st = next(x for x in M['settings'] if x['key'] == 'style'); room = 32 - len(st['options'])
     st['options'] = [{'value': k, 'label': ('My lamps: ' + n)[:48]} for k, n in list(names.items())[:room]] + st['options']
     for x in M['settings']:

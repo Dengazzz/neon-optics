@@ -1,12 +1,14 @@
 # Neon Optics
 
-Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car, plus 5 lamp sets drawn in the Lamp Builder.
+Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car, plus 6 lamp sets drawn in the Lamp Builder.
 
 ![Headlights and tail lights on different cars](preview.png)
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
-**New in 16.8:** fog lamps, extra lamps in the grille, fenders and bumpers, a new menu at the side with every setting in it, glass that reflects the street, and new parts in the [Lamp Builder](lamp-builder/README.md). [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
+**New in 16.9:** Matrix 26, a set in the style of new production cars for every supported car: rectangular LED lenses in faceted housings and solid light blades. All earlier lamps are still there. [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
+
+![Matrix 26, renders](matrix-26.jpg)
 
 ![Z Style on the Celica, in the game](celica.jpg)
 
@@ -77,7 +79,7 @@ They are in the tabs of the Alt+L menu and also in the widget's settings.
 | Motion sync | If the lamps trail behind the car or run ahead of it |
 
 ## The packs
-**My lamps:** Z Style (Celica, 350Z, Skyline; front and rear), BMW Style and BMW Style 2 (350Z, front), Celica Classic and Celica Classic 2 (Celica, front).
+**My lamps:** Matrix 26 (25 cars at the front, 27 at the rear), Z Style (Celica, 350Z, Skyline; front and rear), BMW Style and BMW Style 2 (350Z, front), Celica Classic and Celica Classic 2 (Celica, front).
 
 **Aggressive:** Signature (its own mix for every car), X-Ray, Claw, Trident, Bracket, Hexa, Apex, Slash.
 

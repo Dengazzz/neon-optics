@@ -4,7 +4,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '2')
 DEV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 import numpy as np
 import aero as a
-import frames, assembly
+import frames, assembly, blades, housings
 
 DEPTH = (0, 4.6, 9.6)
 KIND = {'drl': 'D', 'turn': 'T', 'accent': 'A', 'amber': 'M'}
@@ -282,7 +282,7 @@ def build(side, car, parts, opts=None):
     """-> (entry, warnings). entry goes into the widget's AERO table as is."""
     o = opts or {}; L = base(side, car); warn = []; ds = discs(side, car); parts = [p for p in parts if not p.get('hidden')]; parts = [{**p, 'pts': p['pts']} if p.get('pts') else p for p in parts]
     say = lambda p, t: warn.append({'id': p.get('id'), 'text': t})
-    order = {'low': 1, 'bi': 1, 'auto': 0, 'high': 0}
+    parts = blades.turn_into(parts if ds else housings.expand(parts, side, car), points); order = {'low': 1, 'bi': 1, 'auto': 0, 'high': 0}
     if not ds: parts = fence(L, parts, say)
     if side == 'R': parts = [{**p, 'role': 'high', 'tint': p.get('tint') or REAR_LIGHT[p.get('job', 'drl')][1]} if p['type'] == 'lens' else p for p in parts]
     lenses = [p for p in parts if p['type'] == 'lens']; tubes = [p for p in parts if p['type'] == 'tube']

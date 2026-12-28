@@ -34,7 +34,7 @@ Then reload the page. Without this step everything works, the lamp is just shown
 
 6. **Bend a line** (F) bends any tube, wall or plate edge. **Sort into layers** puts the running light on top, the mask in the middle and the lenses deep.
 
-Five ready sets are included as examples: Z Style, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
+Six ready sets are included as examples: Matrix 26 (all cars), Z Style, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
 
 Extra lamps go into the game with the rest of the set: **Alt+L → Extra lamps**.
 
@@ -54,6 +54,9 @@ The file has all the normal Neon Optics packs plus your lamps.
 |---|---|
 | Neon, Glass, Crystal | Light tubes: milky, clear with a thin thread, cut crystal |
 | Lens | Five-layer projector: bowl, light source, step, glass, shroud |
+| Rectangular lens | Rectangular glass with a row of LEDs in a faceted housing. Width, height, angle, slant, housing shape and a slotted shelf can be set. Any round lens can be switched to it |
+| Light blade | A flat milky strip that glows over its whole surface: plain, etched or in pixels. Ready shapes: hook, beak, corner, fins |
+| Module, Bowl, Barrel | Housings around a round lens |
 | Tunnel | Endless "infinity" ring for tail lights, round or with a brow |
 | Plate, Cut | Steps of the housing and openings |
 | Cover | Carbon, ribs or honeycomb on any area, without changing its shape |

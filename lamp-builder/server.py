@@ -12,7 +12,7 @@ def busy():
     with socket.socket() as s: s.settimeout(.4); return s.connect_ex(('127.0.0.1', PORT)) == 0
 
 
-VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'cutglass.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py', 'cache.py', 'layering.py', 'ingame.py', 'ingame.js', 'fogs.json', 'extras.js', 'extras.json', 'plates.py', 'glass.py'))
+VER = max(os.path.getmtime(os.path.join(HERE, f)) for f in ('server.py', 'lampcore.py', 'frames.py', 'assembly.py', 'assembly.js', 'cutglass.js', 'widget.py', 'photo.py', 'baselayout.py', 'projector.py', 'rectlens.py', 'cache.py', 'layering.py', 'ingame.py', 'ingame.js', 'fogs.json', 'extras.js', 'extras.json', 'plates.py', 'glass.py', 'blades.py', 'housings.py', 'finishes.py'))
 
 
 def older():
@@ -157,10 +157,10 @@ class Page(http.server.BaseHTTPRequestHandler):
         seen[0] = time.time(); u = urllib.parse.unquote(urllib.parse.urlparse(s.path).path)
         if not s.ok(): return s.send(403, {'error': 'no'})
         if u == '/engine':
-            m = max(os.path.getmtime(f) for f in (widget.SRC, widget.__file__, *(os.path.join(HERE, x) for x in ('ingame.py', 'ingame.js', 'extras.js', 'extras.json', 'fogs.json', 'plates.py', 'glass.py', 'projector.py', 'assembly.js'))))
+            m = max(os.path.getmtime(f) for f in (widget.SRC, widget.__file__, *(os.path.join(HERE, x) for x in ('ingame.py', 'ingame.js', 'extras.js', 'extras.json', 'fogs.json', 'plates.py', 'glass.py', 'projector.py', 'rectlens.py', 'assembly.js', 'blades.py', 'finishes.py'))))
             if ENG[0] != m: ENG[:] = [m, widget.engine().encode()]
             return s.send(200, ENG[1], 'text/html')
-        if u.startswith('/api/body/'): c = u[10:]; f = os.path.join(lampcore.DEV, 'body_%s.json' % c); ok = c in TITLE and os.path.exists(f); return s.send(200 if ok else 404, open(f, 'rb').read() if ok else {'error': 'no car body'})
+        if u.startswith('/api/body/'): c = u[10:]; f = next((f for f in (os.path.join(lampcore.DEV, k + '_%s.json' % c) for k in ('kuz', 'body')) if os.path.exists(f)), ''); ok = c in TITLE and bool(f); return s.send(200 if ok else 404, open(f, 'rb').read() if ok else {'error': 'no car body'})
         root, name = (PHOTO, u[8:]) if u.startswith('/photos/') else (WEB, u[5:]) if u.startswith('/web/') else (WEB, 'index.html' if u == '/' else '')
         f = os.path.join(root, os.path.basename(name)); return s.send(200, open(f, 'rb').read(), TYPES.get(os.path.splitext(f)[1], 'application/octet-stream')) if name and os.path.isfile(f) else s.send(404, {'error': 'no such file'})
     def do_POST(s):

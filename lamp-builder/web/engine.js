@@ -8,18 +8,26 @@
   const cv = document.createElement('canvas'); cv.id = 'body3d'; document.body.append(cv); const g = rawContext.call(cv, 'webgl2', { antialias: true, preserveDrawingBuffer: true });
   const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; }, p = g.createProgram();
   g.attachShader(p, sh(g.VERTEX_SHADER, `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float k;uniform mat4 V,P;out vec3 a,b;flat out float w;void main(){a=p;b=n;w=k;gl_Position=P*V*vec4(p+vec3(7.,9.,0.),1);}`));
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float k;layout(location=3)in vec2 t;uniform mat4 V,P;out vec3 a,b;out vec2 q;flat out float w;void main(){a=p;b=n;w=k;q=t;gl_Position=P*V*vec4(p+vec3(7.,9.,0.),1);}`));
   g.attachShader(p, sh(g.FRAGMENT_SHADER, `#version 300 es
-precision highp float;in vec3 a,b;flat in float w;uniform vec3 E,U;uniform float Y;out vec4 o;float s(float x,float c,float q){x=(x-c)/q;return exp(-x*x);}
+precision highp float;precision highp sampler2DArray;in vec3 a,b;in vec2 q;flat in float w;uniform sampler2DArray T;uniform vec3 E,U;uniform float Y;out vec4 o;float s(float x,float c,float q){x=(x-c)/q;return exp(-x*x);}
 vec3 e(vec3 r){vec3 nt=mix(vec3(.012,.013,.016),vec3(.05,.055,.07),smoothstep(-.2,1.,r.z))+vec3(.16,.14,.12)*s(r.z,.05,.14)+vec3(1.1)*s(r.z,.80,.10)*s(r.y,.25,.4)+vec3(.5,.6,.8)*s(r.z,.45,.08)*s(r.y,-.45,.5);
 vec3 dy=mix(vec3(.16,.16,.15),mix(vec3(.75,.80,.86),vec3(.35,.5,.75),max(r.z,0.)),smoothstep(-.1,.1,r.z));return mix(nt,dy,Y);}
-void main(){vec3 v=normalize(E-a),n=normalize(b);if(dot(n,v)<0.)n=-n;float f=max(dot(n,v),0.);vec3 r=reflect(-v,n);vec3 c=w>.5?vec3(.01)+e(r)*(.08+.9*pow(1.-f,4.)):U*(mix(.22,.75,Y)*(.5+.5*n.z)+.05)+e(r)*(.10*U+.05+.6*pow(1.-f,4.));o=vec4(pow(c/(c+.8)*1.3,vec3(.4545)),1);}`));
-  g.linkProgram(p); const U = (n) => g.getUniformLocation(p, n), LOC = Object.fromEntries(['V', 'P', 'E', 'U', 'Y'].map((n) => [n, U(n)])), bufs = [0, 1, 2].map(() => g.createBuffer());
-  function loadBody(b) { g.useProgram(p); [[b.p, 3], [b.n, 3], [b.k, 1]].forEach(([d, s], i) => { g.bindBuffer(g.ARRAY_BUFFER, bufs[i]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(d), g.STATIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, s, g.FLOAT, false, 0, 0); }); B = b.p.length / 3; }
+void main(){vec3 v=normalize(E-a),n=normalize(b);if(dot(n,v)<0.)n=-n;float f=max(dot(n,v),0.);vec3 r=reflect(-v,n);vec3 c;float z=pow(1.-f,4.),L=.5+.5*n.z,D=mix(.25,.8,Y);
+if(w>9.5){vec4 t=texture(T,vec3(q,floor(w-10.+.01)));vec3 x=pow(t.rgb,vec3(2.2));if(fract(w)>.25){if(t.a<.45)discard;c=x*(D*L+.06)+e(r)*(.12*x+.04+.4*z);}else{x*=t.a;c=x*(D*L*.55+.05)+e(r)*(.5*x+.02+.15*z);}}
+else if(w>2.5)c=vec3(.02)*L+e(r)*(.62+.3*z);
+else if(w>1.5)c=vec3(.010,.0105,.0115)*(D*L*1.5+.05)+e(r)*(.012+.10*z);
+else c=w>.5?vec3(.01)+e(r)*(.08+.9*z):U*(mix(.22,.75,Y)*(.5+.5*n.z)+.05)+e(r)*(.10*U+.05+.6*pow(1.-f,4.));o=vec4(pow(c/(c+.8)*1.3,vec3(.4545)),1);}`));
+  g.linkProgram(p); const U = (n) => g.getUniformLocation(p, n), LOC = Object.fromEntries(['V', 'P', 'E', 'U', 'Y', 'T'].map((n) => [n, U(n)])), bufs = [0, 1, 2, 3].map(() => g.createBuffer());
+  function loadBody(b) { g.useProgram(p); [[b.p, 3], [b.n, 3], [b.k, 1], [b.uv || new Array(b.k.length * 2).fill(0), 2]].forEach(([d, s], i) => { g.bindBuffer(g.ARRAY_BUFFER, bufs[i]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(d), g.STATIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, s, g.FLOAT, false, 0, 0); }); B = b.p.length / 3; skin(b); }
+ 
+  const tex = g.createTexture(); const mip = () => { g.generateMipmap(g.TEXTURE_2D_ARRAY); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.REPEAT], [g.TEXTURE_WRAP_T, g.REPEAT], [g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D_ARRAY, k, v); };
+  g.bindTexture(g.TEXTURE_2D_ARRAY, tex); g.texImage3D(g.TEXTURE_2D_ARRAY, 0, g.RGBA, 1, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([9, 9, 10, 255])); mip();
+  let turnSkin = 0; async function skin(b) { const my = ++turnSkin; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, tex); g.texImage3D(g.TEXTURE_2D_ARRAY, 0, g.RGBA, 1, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([9, 9, 10, 255])); mip(); if (!b.tex) return; const i = new Image(); i.src = b.tex; await i.decode(); const m = await createImageBitmap(i, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (my !== turnSkin) return; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, tex); g.texImage3D(g.TEXTURE_2D_ARRAY, 0, g.RGBA, m.width, m.height / b.layers, b.layers, 0, g.RGBA, g.UNSIGNED_BYTE, m); mip(); touch(); }
   function drawBody(v) {
     const Q = Math.min(3, Math.max(2, devicePixelRatio || 1)), bw = Math.round(innerWidth * Q), bh = Math.round(innerHeight * Q); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; } g.viewport(0, 0, cv.width, cv.height);
     g.clearColor(...(S.day ? [.62, .68, .73, 1] : [.055, .06, .07, 1])); g.clear(16640); if (!B || !S.bodyOn) return; g.useProgram(p); g.enable(g.DEPTH_TEST);
-    g.uniformMatrix4fv(LOC.V, false, v.view); g.uniformMatrix4fv(LOC.P, false, v.proj); g.uniform3fv(LOC.E, v.eye); g.uniform3fv(LOC.U, PAINT[S.paint] || PAINT.graphite); g.uniform1f(LOC.Y, S.day ? 1 : 0); g.drawArrays(g.TRIANGLES, 0, B);
+    g.uniformMatrix4fv(LOC.V, false, v.view); g.uniformMatrix4fv(LOC.P, false, v.proj); g.uniform3fv(LOC.E, v.eye); g.uniform3fv(LOC.U, PAINT[S.paint] || PAINT.graphite); g.uniform1f(LOC.Y, S.day ? 1 : 0); g.uniform1i(LOC.T, 0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, tex); g.drawArrays(g.TRIANGLES, 0, B);
   }
 
   // ---- camera around the lamp ----

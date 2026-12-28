@@ -5,18 +5,19 @@ The heights are worked out by the widget (widget.py, assembly.js); here are only
   opts.deep changes the depth of the whole lamp together with the tubes.
 """
 import numpy as np
+import blades
 import aero as a
 soften = lampa_region = None  # given by lampcore.py
-import frames
+import frames, finishes
 
 TUBE = (0, 3.8, 10.3, 16.2)  # tube levels 1..3 at factor 1 (the widget adds 1.6)
 LENS = 15.
 LOCK = {'none': 0, 'smooth': 1, 'lugs': 2, 'bolts': 3}
 FRONT = -6.5  # the part does not fit closer to the glass
 SKIRT = ('smooth', 'flute', 'step', 'knurl')
-MATS = ('piano', 'satin', 'black', 'carbon', 'chrome', 'comb', 'rib', 'amber', 'ruby', 'frost', 'silver')
+MATS = ('piano', 'satin', 'black', 'carbon', 'chrome', 'comb', 'rib', 'amber', 'ruby', 'frost', 'silver', 'titan', 'alu', 'grain', 'anod', 'flute', 'graf')
 GLOW = {'body': 0, 'flat': 1, 'edge': 2}
-GEM = {'amber': 65, 'ruby': 66, 'frost': 67}
+GEM = {'amber': 65, 'ruby': 66, 'frost': 67, 'tail': 87, 'stop': 88, 'back': 89, 'blink': 90, 'mla': 91, 'cell': 92, 'crys': 93, 'line': 94, 'edger': 95, 'crysr': 96, 'cellr': 97, 'laser': 98}
 ROLES = ('drl', 'turn', 'accent', 'amber')
 WAYS = {'back': 1, 'out': 2, 'in': 3, 'all': 4}
 
@@ -249,6 +250,10 @@ def resting(f, plates):
     return best[1]
 
 
+def ccw(h):
+    V = np.array(h, float); return V if (V[:, 0] * np.roll(V[:, 1], -1) - np.roll(V[:, 0], -1) * V[:, 1]).sum() > 0 else V[::-1]
+
+
 def skirt(p): return SKIRT.index(p['skirt']) if p.get('skirt') in SKIRT else None
 
 
@@ -298,16 +303,16 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
     hole = np.full(len(L.G), -99.)
     for p, r in zip(lenses, R): hole = np.maximum(hole, room(p, r + .9, L.G))
     for p in rings: hole = np.maximum(hole, room(p, float(p['r']) * 1.04 + 1., L.G))
-    ring0 = hole.copy(); cut = np.full(len(L.G), -99.); pl, fields, P = [], [], []
+    ring0 = hole.copy(); cut = np.full(len(L.G), -99.); pl, fields, P = [], [], []; EM9 = {}; OV9 = []
     for p in parts:
         if p['type'] != 'plate' or len(p['pts']) < 3: continue
-        s = np.minimum(a.sd(lampa_region(p), L.G), L.D - 1.); lv = int(p.get('level', 2))
+        s = np.minimum.reduce([a.sd(lampa_region(p), L.G), L.D - 1., *(-a.sd(ccw(h), L.G) for h in p.get('holes') or [])]); lv = int(p.get('level', 2))
         if s.max() < .6: warn.append((p, 'The plate is outside the lamp: drag it inside')); continue
         if lv == 4: cut = np.maximum(cut, s)
         else: P.append((p, s, *plane(p, min(70., max(FRONT, (4.6, 11., 19.)[lv - 1] * scale(o) + float(p.get('dz', 0))))), lv))
     way = [(V, max(float(p.get('w0', 2.4)), float(p.get('w1', p.get('w0', 2.4)))), depth(p, V, lenses, o) + 1.6 + max([0, *(p.get('pz') or [])])) for p in tubes for V in [points(p)] if len(V) > 1 and int(p.get('level', 1)) and inside_lens(V, lenses) < 0]
     for i, (p, s, d, tilt, lv) in enumerate(P):
-        deep = d + (L.G @ np.array(tilt) if tilt else 0.); f = np.minimum(s, -ring0)
+        deep = d + (L.G @ np.array(tilt) if tilt else 0.); f = np.minimum(s, 99. if p.get('over') else -ring0)
         for q, s2, d2, t2, _ in P[i + 1:]:  # two plates at one height: the upper one in the list gives way to the lower one
             if abs(d2 - d) < .8 and not (tilt or t2): f = np.minimum(f, -s2 - .1)
         for V, w, dt in way:  # a tube that falls inside a plate gets a channel in it
@@ -320,21 +325,23 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
                 if q < .06 * max(sz): C9 = np.array(x[0], float).reshape(-1, 2) / 10; f = np.where(a.sd(C9 if (C9[:, 0] * np.roll(C9[:, 1], -1) - np.roll(C9[:, 0], -1) * C9[:, 1]).sum() > 0 else C9[::-1], L.G) > -.6, np.minimum(f, -.5), f)
             R9 = [x for x, q in zip(R9, sz) if q >= .06 * max(sz)]
         if not R9: warn.append((p, 'No room is left for the plate: it is fully taken by a lens, a cut or other parts')); continue
-        for x in R9: pl.append([x, round(d, 2), lv - 1, MATS.index(p['mat']) if p.get('mat') in MATS else -1, skirt(p), *([tilt] if tilt else [])]); fields.append(f)
-    GP = []; X9 = [np.array(p['pts'], float)[:, 0] if p.get('pts') else points(p)[:, 0] for p in parts if p['type'] in ('glow', 'tube') and p.get('role') in ('turn', 'amber') and p.get('look') not in GEM and (p['type'] == 'glow' or len(points(p)) > 1)]
+        if p.get('em'): EM9.update({len(pl) + k: finishes.CODE[p['em']] for k in range(len(R9))})
+        for x in R9: pl.append([x, round(d, 2), lv - 1, MATS.index(p['mat']) if p.get('mat') in MATS else -1, skirt(p), *([tilt] if tilt else [])]); fields.append(f); OV9.append(bool(p.get('over')))
+    GP = []; X9 = [np.array(p['pts'], float)[:, 0] if p.get('pts') else points(p)[:, 0] for p in parts if p['type'] in ('glow', 'tube') and p.get('role') in ('turn', 'amber') and (p.get('look') not in GEM or p.get('look') == 'blink') and (p['type'] == 'glow' or len(points(p)) > 1)]
     lo9, hi9 = (min(x.min() for x in X9), max(x.max() for x in X9)) if X9 else (0., 1.)
     for p in parts:
         if p['type'] != 'glow' or len(p['pts']) < 3: continue
-        f = np.minimum.reduce([a.sd(tray_outline({**p, 'grid': 'even'}), L.G), L.D - 1.9, -ring0 - .5]); R9 = regions(L, f, small=3)
+        f = np.minimum.reduce([a.sd(tray_outline({**p, 'grid': 'even'}), L.G), L.D - 1.9, *([] if p.get('ring') else [-ring0 - .5]), *(-a.sd(ccw(h), L.G) for h in p.get('holes') or [])]); R9 = regions(L, f, small=3)
         if not R9: warn.append((p, 'No room left for the light panel: a lens or the lamp edge covers it')); continue
         t = np.radians(float(p.get('ga', 270))); g9 = np.array([np.cos(t), np.sin(t)]); role = p.get('role', 'drl')
         for x in R9:
-            q = np.array(x[0], float).reshape(-1, 2) / 10 @ g9; m9 = np.ptp(q); k9 = float(np.clip(float(p.get('gk', 1)), 0, 1)); GP.append([x, round(level_depth(p, o) - LIFT9 * (float(np.max(L.D)) < 14), 2), GEM[p['look']] if p.get('look') in GEM else 70 + GLOW.get(p.get('look', 'body'), 0) * 4 + (ROLES.index(role) if role in ROLES else 0), round(float(lo9), 1), round(float(hi9), 1), WAYS.get(o.get('turn'), 0), [round(float(g9[0]), 3), round(float(g9[1]), 3), round(float(q.min() - (1 - k9) * 3 * m9), 1), round(float(q.max()), 1)], round(float(np.clip(float(p.get('thick', 3)), 1, 8)), 1)])
+            q = np.array(x[0], float).reshape(-1, 2) / 10 @ g9; m9 = np.ptp(q); k9 = float(np.clip(float(p.get('gk', 1)), 0, 1)); GP.append([x, round(level_depth(p, o) - LIFT9 * (float(np.max(L.D)) < 14), 2), blades.CODE[p['look'], role if role in ROLES else 'drl'] if p.get('look') in blades.LOOKS else GEM[p['look']] if p.get('look') in GEM else 70 + GLOW.get(p.get('look', 'body'), 0) * 4 + (ROLES.index(role) if role in ROLES else 0), round(float(lo9), 1), round(float(hi9), 1), WAYS.get(o.get('turn'), 0), [round(float(g9[0]), 3), round(float(g9[1]), 3), round(float(q.min() - (1 - k9) * 3 * m9), 1), round(float(q.max()), 1)], round(float(np.clip(float(p.get('thick', 3)), 1, 8)), 1)])
     # the housing is cut out under a plate: above the housing it stands on its skirt, below it lies in a well with walls
-    under = np.max([f - .35 for f in fields], axis=0) if fields else np.full(len(L.G), -99.)
+    under = np.max([f - .35 for f, ov in zip(fields, OV9) if not ov], axis=0) if not all(OV9) else np.full(len(L.G), -99.)
     frame = regions(L, np.minimum(L.D + 1.6, -np.maximum(op, np.minimum(np.maximum.reduce([ring0, cut, under]), L.D - 1.8))), small=6)
     mask = regions(L, np.minimum(op + 2.8, -np.maximum.reduce([ring0, cut, under])), small=4)
     re = dict(z=scale(o), o=O1, h=[round(r, 2) for r in R], fields=fields, sk=-1 if o.get('skirt') == 'none' else SKIRT.index(o['skirt']) if o.get('skirt') in SKIRT else 1); re.update({k: v for k, v in (('pl', pl),) if v})
+    if any(p.get('glass') == 'rect' for p in lenses): import rectlens; re['rl'] = [rectlens.record(p) for p in lenses]
     if any(sliced(p) for p in lenses): re['lc'] = [[round(float(np.cos(k[0])), 4), round(float(np.sin(k[0])), 4), round(k[1], 2)] if k else 0 for k in map(sliced, lenses)]
     cl = [collar_entry(p, r) for p, r in zip(lenses, R)]
     if any(cl): re['cl'] = cl
@@ -367,6 +374,13 @@ def body(L, lenses, rings, tubes, parts, o, field, regions, points, warn):
     if W:  # segments that block the light: the longest ones
         G2 = sorted(([*map(float, s), *map(float, t)] for p in W for q in [p['pts'] if not p.get('curve') else [C[int(i)] for C in [soften(p, 2.4)[0]] for i in np.linspace(0, len(C) - 1, min(len(C), 1 + max(3, 8 // len(W))))]] for s, t in zip(q, q[1:])), key=lambda e: -np.hypot(e[2] - e[0], e[3] - e[1]))[:8]; re['wl'] = [[round(v, 1) for v in e] for e in G2]
     if re_w: re['w'] = re.get('w', []) + re_w
+    if o.get('ed'): re['ed'] = 1; re['pe'] = [EM9.get(i, -1) for i in range(len(pl))]
+    LF = [p for p in parts if p['type'] == 'loft']
+    if LF:
+        ix = {p.get('id'): i for i, p in enumerate(lenses)}; cu = [ix[p['cup']] for p in LF if p.get('cup') in ix]
+        if cs := [ix[p['cup']] for p in LF if p.get('slim') and p.get('cup') in ix]: re['cs'] = cs
+        if cu: re['cu'] = cu
+        re['lf'] = [[[[np.round(np.array(r['pts'], float), 2).ravel().tolist(), np.round(np.array(r['z'], float), 2).tolist(), ix.get(r.get('ref'), -1)] for r in p['rings']], [finishes.CODE.get(m, -1) for m in p['mats']], finishes.CODE.get(p.get('cap'), -1), p.get('ao') or [.9] * len(p['rings'])] for p in LF]
     if o.get('tex') in ('rib', 'rings'): re['tx'] = 1 if o['tex'] == 'rib' else 2
     re['rb'] = [round(float(np.cos(np.radians(float(o.get('texa', 60))))), 3), round(float(np.sin(np.radians(float(o.get('texa', 60))))), 3), round(float(np.clip(float(o.get('texs', 2.2)), 1., 6.)), 2)]
     for p in parts:

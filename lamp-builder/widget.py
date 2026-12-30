@@ -1,5 +1,5 @@
 """The widget for the builder and for the game: takes the latest Neon Optics and adds your own lamps."""
-import base64, json, os, re, zlib
+import base64, json, os, re, zlib, shutil, struct, subprocess, tempfile, zipfile
 from lampcore import DEV
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(DEV, 'neon-optics-base.html')
@@ -287,20 +287,45 @@ UNPACK = '''((Z) => { /* every lamp is packed and unpacked only when its car nee
         if (kind === 1) { A = tree(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); D = tree(Array(30).fill(5)); } else { const a = bits(5) + 257, d = bits(5) + 1, c = bits(4) + 4, C = Array(19).fill(0); for (let i = 0; i < c; i++) C[CO[i]] = bits(3); const T = tree(C), L = []; while (L.length < a + d) { const s = sym(T); if (s < 16) L.push(s); else { const v = s === 16 ? L[L.length - 1] : 0; let r = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); while (r--) L.push(v); } } A = tree(L.slice(0, a)); D = tree(L.slice(a)); }
         for (;;) { const s = sym(A); if (s < 256) O[w++] = s; else if (s === 256) break; else { let n = LB[s - 257] + bits(LX[s - 257]); const e = sym(D), g = DB[e] + bits(DX[e]); for (; n--; w++) O[w] = O[w - g]; } } }
       return JSON.parse(new TextDecoder().decode(O)); };
-    for (const P of Object.values(Z)) for (const S of Object.values(P)) for (const c of Object.keys(S)) { const [n, t] = S[c]; Object.defineProperty(S, c, { enumerable: true, configurable: true, get() { const value = inflate(t, n); Object.defineProperty(S, c, { value, enumerable: true, configurable: true, writable: true }); return value; } }); }
+    for (const P of Object.values(Z)) for (const S of Object.values(P)) for (const c of Object.keys(S)) { const [n, t] = S[c]; Object.defineProperty(S, c, { enumerable: true, configurable: true, get() { const value = inflate(t, n); Object.defineProperty(S, c, { value, enumerable: true, configurable: true, writable: true }); return value; }, set(value) { Object.defineProperty(S, c, { value, enumerable: true, configurable: true, writable: true }); } }); }
     return Z; })'''
+
+
+def ints(x):
+    """"""
+    if isinstance(x, float): return int(x) if x.is_integer() else x
+    if isinstance(x, list): return [ints(a) for a in x]
+    return {k: ints(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+
+def squeeze(L):
+    """"""
+    def own(b): k = zlib.compressobj(9, zlib.DEFLATED, -15, 9); return k.compress(b) + k.flush()
+    out = [own(b) for b in L]; exe = shutil.which('7z')
+    if exe and L:
+        with tempfile.TemporaryDirectory() as d:
+            for i, b in enumerate(L): open(os.path.join(d, '%05d' % i), 'wb').write(b)
+            z = os.path.join(d, 'a.zip')
+            if subprocess.run([exe, 'a', '-tzip', '-mm=Deflate', '-mx=9', '-mfb=258', '-mpass=15', '-mmt=4', z, d + '/0*'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                f = open(z, 'rb').read()
+                for t in zipfile.ZipFile(z).infolist():
+                    o = t.header_offset; n, e = struct.unpack('<HH', f[o + 26:o + 30]); c = f[o + 30 + n + e:o + 30 + n + e + t.compress_size]; i = int(t.filename)
+                    if t.compress_type == 8 and len(c) < len(out[i]) and zlib.decompress(c, -15) == L[i]: out[i] = c
+    return out
 
 
 def pack(mine):
     """"""
-    def z(E):
-        b = json.dumps(E, separators=(',', ':'), ensure_ascii=False).encode(); k = zlib.compressobj(9, zlib.DEFLATED, -15); return [len(b), base64.b64encode(k.compress(b) + k.flush()).decode()]
-    return {k: {s: {c: z(E) for c, E in M.items()} for s, M in P.items()} for k, P in mine.items()}
+    K = [(k, s, c) for k, P in mine.items() for s, M in P.items() for c in M]; L = [json.dumps(ints(mine[k][s][c]), separators=(',', ':'), ensure_ascii=False).encode() for k, s, c in K]
+    out = {k: {s: {} for s in P} for k, P in mine.items()}
+    for (k, s, c), b, z in zip(K, L, squeeze(L)): out[k][s][c] = [len(b), base64.b64encode(z).decode()]
+    return out
 
 
 def fill(s, mine, names, live=None, small=False):
     j = lambda x: json.dumps(x, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     for tag, v in (('MINE', mine), ('NAMES', names), ('LIVE', live)): s = re.sub(r'/\*%s\*/.*?/\*%s\*/' % (tag, tag), lambda _: UNPACK + '(' + j(pack(v)) + ')' if small and tag == 'MINE' else j(v), s, count=1, flags=re.S)
+    if small: a = s.index('  const AERO = {') + 15; v, n = json.JSONDecoder().raw_decode(s[a:]); s = s[:a] + UNPACK + '(' + j(pack(v)) + ')' + s[a + n:]
     return s
 
 
@@ -344,7 +369,7 @@ def drivein(s):
 
 def game(mine, names, live, stamp):
     """The finished widget file: the same settings and the same installation as the normal Neon Optics, plus your own lamps."""
-    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.9.%d' % stamp
+    s = fill(patched(), mine, names, live, True); m = re.search(r'(id="nfsu2-widget">)(.*?)(</script>)', s, re.S); M = json.loads(m[2]); M['version'] = '16.10.%d' % stamp
     st = next(x for x in M['settings'] if x['key'] == 'style'); room = 32 - len(st['options'])
     st['options'] = [{'value': k, 'label': ('My lamps: ' + n)[:48]} for k, n in list(names.items())[:room]] + st['options']
     for x in M['settings']:

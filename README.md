@@ -1,14 +1,16 @@
 # Neon Optics
 
-Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car, plus 6 lamp sets drawn in the Lamp Builder.
+Aggressive 3D headlights and tail lights for [Underground 2 Revived](https://nfsu2.xyz), made as an in-game widget. 17 packs, front and rear, shaped for each car, plus 15 lamp sets drawn in the Lamp Builder.
 
 ![Headlights and tail lights on different cars](preview.png)
 
 ## [⬇ Download neon-optics.html](https://github.com/Dengazzz/neon-optics/releases/latest/download/neon-optics.html)
 
-**New in 16.9:** Matrix 26, a set in the style of new production cars for every supported car: rectangular LED lenses in faceted housings and solid light blades. All earlier lamps are still there. [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
+**New in 16.10:** all lamps in one file: nine more sets, eight of them for every supported car. A glowing panel between the tail lights of the Eclipse. Tail lights no longer show through the bumper. [What changed](https://github.com/Dengazzz/neon-optics/releases/latest)
 
 ![Matrix 26, renders](matrix-26.jpg)
+
+![Eight more sets, renders](sets-2.jpg)
 
 ![Z Style on the Celica, in the game](celica.jpg)
 
@@ -36,6 +38,10 @@ The menu opens as a narrow column on the left, so the car stays in sight. All se
 
 ### Extra lamps
 The small lamps the car has from the factory: in the grille, in the bumper, on the fenders. There are 57 of them on 25 cars. Open the **Extra lamps** tab, switch on the ones you want or press **All on**, then move them or change their size. If another bumper has no place for a lamp, switch it off.
+
+The **Eclipse** also has a **Glowing panel** between the tail lights: frame, name and lock ring in any mix, with a choice of what it does when you brake.
+
+![Glowing panel on the Eclipse, renders](eclipse-panel.jpg)
 
 ### Fog lamps: Alt+O
 1. Look at the front bumper, open the **Fog lamps** tab and switch them on.
@@ -79,7 +85,7 @@ They are in the tabs of the Alt+L menu and also in the widget's settings.
 | Motion sync | If the lamps trail behind the car or run ahead of it |
 
 ## The packs
-**My lamps:** Matrix 26 (25 cars at the front, 27 at the rear), Z Style (Celica, 350Z, Skyline; front and rear), BMW Style and BMW Style 2 (350Z, front), Celica Classic and Celica Classic 2 (Celica, front).
+**My lamps:** Matrix 26 (25 cars at the front, 27 at the rear), Signature 2, X-Ray 2, Claw 2, Trident 2, Bracket 2, Hexa 2, Apex 2, Slash 2 (25 cars each, front and rear), Z Style (Celica, 350Z, Skyline front and rear, Mustang GT front), Z Style 2 (350Z front, Skyline front and rear), BMW Style and BMW Style 2 (350Z, front), Celica Classic and Celica Classic 2 (Celica, front).
 
 **Aggressive:** Signature (its own mix for every car), X-Ray, Claw, Trident, Bracket, Hexa, Apex, Slash.
 

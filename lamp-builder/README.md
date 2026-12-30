@@ -34,7 +34,7 @@ Then reload the page. Without this step everything works, the lamp is just shown
 
 6. **Bend a line** (F) bends any tube, wall or plate edge. **Sort into layers** puts the running light on top, the mask in the middle and the lenses deep.
 
-Six ready sets are included as examples: Matrix 26 (all cars), Z Style, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
+Fifteen ready sets are included as examples: Matrix 26, Signature 2, X-Ray 2, Claw 2, Trident 2, Bracket 2, Hexa 2, Apex 2 and Slash 2 (all supported cars), Z Style, Z Style 2, BMW Style, BMW Style 2, Celica Classic and Celica Classic 2.
 
 Extra lamps go into the game with the rest of the set: **Alt+L → Extra lamps**.
 
